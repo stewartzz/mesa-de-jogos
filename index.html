@@ -1263,7 +1263,7 @@ function unoAction(m){const U=S.u;if(!U||S.phase!=='playing')return;
       uPop(c==='W4'?'💥':v==='D'?'➕':v==='S'?'🚫':v==='R'?'🔄':c==='W'?'🌈':'🃏',msg);
       if(!h.length){U.done.push(p.id);p.alive=false;const pos=U.done.length;U.unoWait=null;
         uPop('🏆',`${p.name} bateu e ficou em ${pos}º lugar!`,'good');
-        if(uAlive().length<=1){const last=uAlive()[0];if(last){U.done.push(last.id);uPop('🐢',`${last.name} ficou por último!`,'bad')}S.phase='over';S.winner=U.done[0];return}}
+        if(uAlive().length<=1){const last=uAlive()[0];if(last){U.done.push(last.id);uPop('🐢',`${last.name} ficou por último!`,'bad')}S.phase='over';S.winner=U.done[0];break}}
       else if(h.length===1){U.unoSeq=(U.unoSeq||0)+1;U.unoWait={id:p.id,seq:U.unoSeq};const sq=U.unoSeq;
         ulater(2300,()=>{const W=S.u.unoWait;if(W&&W.seq===sq){S.u.unoWait=null;S.u.hands[p.id].push(...uTake(2));S.u.drawSeq++;S.u.lastDraw={id:p.id,n:2,seq:S.u.drawSeq};uPop('🚨',`${p.name} não gritou UNO a tempo! +2 cartas`,'bad')}})}
       uAdvance(steps)}break;
