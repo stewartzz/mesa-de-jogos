@@ -1,0 +1,36 @@
+# Mesa de Jogos
+
+Jogos de mesa multiplayer 3D que rodam direto no navegador, sem instalar nada e sem servidor próprio.
+
+## Jogos
+
+- **Palavras** — jogo de palavras em português, com tempo, letras e erros limitados.
+- **Banco Imobiliário** — tabuleiro 3D de 40 casas, com compra de propriedades, casas, prisão e falência.
+- **Uno** — partida de cartas.
+
+Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do tabuleiro) e escolher o cenário (céu, pôr do sol, noite ou uma imagem sua).
+
+## Como jogar
+
+1. Abra o `index.html` no navegador. O ideal é servir a pasta por HTTP, porque o jogo carrega o `palavras.txt` com `fetch`:
+
+   ```bash
+   python -m http.server 8000
+   ```
+
+   Depois acesse `http://localhost:8000`.
+
+2. Crie uma sala e compartilhe o código com os amigos, ou entre numa sala com o código de alguém.
+
+A conexão é peer-to-peer (PeerJS), então não há backend para manter.
+
+## Tecnologias
+
+- [Three.js](https://threejs.org/) (r128) para o 3D
+- [PeerJS](https://peerjs.com/) para o multiplayer
+- HTML, CSS e JavaScript puros, tudo em um único `index.html`
+
+## Arquivos
+
+- `index.html` — o jogo inteiro
+- `palavras.txt` — lista de palavras em português (~637 mil) usada no jogo de palavras
