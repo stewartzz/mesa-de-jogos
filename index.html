@@ -106,6 +106,12 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #mBuy button{display:flex;align-items:center;gap:8px;font-size:15px;padding:9px 12px;background:#eef2ff;color:var(--txt);text-align:left}#mBuy button i{width:10px;height:22px;border-radius:3px}#mBuy button b{margin-left:auto}#mBuy button small{color:#6b7299;font-weight:400}#mBuy button.no{background:#5a6390;color:#fff;justify-content:center}
 #mCard{top:70px;left:50%;transform:translate(-50%,0);width:min(380px,90vw);background:#fff;border:4px solid #3d8bff;border-radius:16px;text-align:center;padding:16px;cursor:pointer;box-shadow:0 12px 40px #0006;animation:pp .4s}
 @keyframes pp{0%{transform:translate(-50%,0) scale(.5)}100%{transform:translate(-50%,0) scale(1)}}
+/* nos jogos de cartas/tabuleiro o popup fica no canto direito, sem cobrir ninguém da mesa */
+html:not([data-g="mono"]):not([data-g="words"]) #mCard{left:auto;right:10px;top:150px;transform:none;width:min(250px,42vw);padding:10px 12px;border-width:3px;animation:ppR .35s}
+html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}html:not([data-g="mono"]):not([data-g="words"]) #mCard .popI{font-size:28px}
+@keyframes ppR{0%{transform:translateX(40px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#vRoster{inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:9}#vRoster .panel{width:min(440px,94vw);max-height:82vh;overflow:auto}
+.rr{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}.rr>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.rr button{font-size:12px;padding:5px 8px;box-shadow:none;border-radius:8px}.rr button.bad{background:var(--bad)}.rr button:disabled{opacity:.4}.rh{font-weight:700;color:#5a6390;margin:10px 0 2px;font-size:13px}
 #mCard.card{background:#fff8d6;border-color:#1d2b1f}#mCard.good{border-color:#2fcf7f}#mCard.bad{border-color:#ff4d6d}.popI{font-size:40px;line-height:1}
 .cardT{font-weight:700;color:#c92a2a;margin-bottom:8px}.cardB{font-size:20px;font-weight:600}.cardF{font-size:12px;color:#888;margin-top:10px}
 #mSq{top:50%;left:50%;transform:translate(-50%,-55%);width:min(300px,86vw);background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px #0006;color:var(--txt)}
@@ -139,7 +145,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><select id="sBg"><option value="ceu">🌤️ Céu</option><option value="sunset">🌅 Pôr do sol</option><option value="noite">🌙 Noite</option><option value="img">🖼️ Imagem do PC…</option></select><button id="musBtn" title="Música">🎵</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"><button id="camBtn">🎥 Câmera</button><input type="file" id="fBg" accept="image/*" class="hide"></div>
+<div id="viewCtl" class="ui hide"><select id="sBg"><option value="ceu">🌤️ Céu</option><option value="sunset">🌅 Pôr do sol</option><option value="noite">🌙 Noite</option><option value="img">🖼️ Imagem do PC…</option></select><button id="musBtn" title="Música">🎵</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><button id="camBtn">🎥 Câmera</button><input type="file" id="fBg" accept="image/*" class="hide"></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -223,6 +229,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
         <div><label>Tempo</label><select id="sTime"><option value="10">10s</option><option value="15" selected>15s</option><option value="20">20s</option><option value="30">30s</option></select></div>
       </div>
       <button class="acc" style="width:100%" id="bStart">▶️ Começar</button>
+      <button id="bRoster2" style="width:100%;margin-top:6px;background:#5a6390">👥 Gerenciar pessoas (jogar / assistir / remover)</button>
       <div class="msg" id="mDict" style="font-size:13px;color:#5a6390"></div>
     </div>
     <div id="waitHost" class="hide" style="text-align:center;color:#5a6390">Esperando o dono da mesa começar…</div>
@@ -263,6 +270,8 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
   <div id="bgPromo" class="hide"><div class="panel"><b>Promover o peão para…</b><div class="cols"><button data-p="Q" title="Rainha">♛</button><button data-p="R" title="Torre">♜</button><button data-p="B" title="Bispo">♝</button><button data-p="N" title="Cavalo">♞</button></div><button style="background:#5a6390;width:100%;margin-top:8px">Cancelar</button></div></div>
 </div>
 <div id="mCard" class="ui hide"></div>
+
+<div id="vRoster" class="ui hide"><div class="panel"><b style="font-size:18px">👥 Pessoas na mesa</b><div id="rosterBody"></div><button id="rosterClose" style="width:100%;margin-top:12px;background:#5a6390">Fechar</button></div></div>
 
 <div id="vOver" class="ui hide">
   <div class="panel">
@@ -574,14 +583,22 @@ $('camBtn').onclick=()=>{camMode=camMode==='auto'?'top':'auto';$('camBtn').textC
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
+// modo leve: PCs fracos ficam sem sombras e com resolução menor (ativa sozinho se o jogo estiver lento)
+let lowQ=false,perfN=0,perfSum=0,perfWin=0;
+function goLowQ(silent){if(lowQ)return;lowQ=true;
+  renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;sun.castShadow=false;
+  scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})});resize();
+  if(!silent)hint('⚡ Seu PC está lento: ativei o modo leve (sem sombras)')}
 let last=performance.now();
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  const raw=(now-last)/1000;
+  if(!lowQ&&!document.hidden&&raw<1){perfSum+=raw;if(++perfN>=90){if(perfWin++>0&&perfSum/perfN>.045)goLowQ();perfN=0;perfSum=0}}
+  const dt=Math.min(.05,raw);last=now;const t=now/1000;
   // câmera
   let wantPos,wantLook;
   const far=innerWidth<innerHeight?1.45:1;
   const MONO=S&&S.game==='mono',UNO=S&&S.game==='uno',BGP=!!(S&&isBG(S.game)&&S.b);
-  if(UNO&&S.phase==='playing'){const c=chars.get(myId)||chars.get(S.players[S.turn].id);const a=c?c.angle:0;const d=(TABLE_R+3.4)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,7.2*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.9,1.6,Math.sin(a)*.9)}
+  if(UNO&&S.phase==='playing'){const c=chars.get(myId)||chars.get(S.players[0].id);const a=c?c.angle:0;const d=(TABLE_R+3.4)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,7.2*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.9,1.6,Math.sin(a)*.9)}
   else
   if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+3.2)*far;
     if(camMode==='top'){wantPos=new THREE.Vector3(0,13.5*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,10.5*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*1.3,1.9,Math.sin(a)*1.3)}}
@@ -683,7 +700,7 @@ $('bCreate').onclick=async()=>{
   $('mMenu').textContent='Criando mesa…';
   try{net=await openNet(code,true)}catch(e){$('mMenu').textContent=e.message;return}
   isHost=true;roomCode=code;hostId=myId;
-  S={phase:'lobby',players:[{id:myId,name:n,lives:3,score:0,alive:true,skin:mySkin}],turn:0,letter:null,words:[],baseMs:15000,turnMs:15000,msLeft:15000,errs:0,maxErrs:5,maxLives:3,log:[],winner:null,round:0,host:myId,game:'words'};
+  S={phase:'lobby',players:[{id:myId,name:n,lives:3,score:0,alive:true,skin:mySkin}],turn:0,letter:null,words:[],baseMs:15000,turnMs:15000,msLeft:15000,errs:0,maxErrs:5,maxLives:3,log:[],winner:null,round:0,host:myId,game:'words',spec:[]};
   net.onMsg(hostHandle);setInterval(broadcast,1500);setInterval(hostTick,100);
   loadDict();enter();
 };
@@ -693,14 +710,18 @@ $('bJoin').onclick=async()=>{
   $('mMenu').textContent='Entrando…';
   try{net=await openNet(code,false)}catch(e){$('mMenu').textContent=e.message;return}
   roomCode=code;net.onMsg(clientHandle);
-  const hello=()=>{if(!S||!S.players.some(p=>p.id===myId))net.send({t:'join',id:myId,name:n,skin:mySkin})};
-  hello();const hi=setInterval(()=>{if(S&&S.players.some(p=>p.id===myId))clearInterval(hi);else hello()},1500);
+  const inRoom=()=>S&&(S.players.some(p=>p.id===myId)||(S.spec||[]).some(p=>p.id===myId));
+  const hello=()=>{if(!inRoom())net.send({t:'join',id:myId,name:n,skin:mySkin})};
+  hello();const hi=setInterval(()=>{if(inRoom())clearInterval(hi);else hello()},1500);
   setTimeout(()=>{if(!S)$('mMenu').textContent='Não achei essa mesa. Confere o código?'},9000);
 };
 $('iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
 function enter(){$('vMenu').classList.add('hide');$('roomTag').textContent='Mesa '+roomCode;$('roomTag').classList.remove('hide');$('viewCtl').classList.remove('hide');render()}
 
 // =============== lógica do dono (autoridade) ===============
+const banned=new Set();
+// quem chegou com a partida em andamento (assistindo) entra automaticamente na próxima
+function promoteLate(){S.spec=S.spec||[];for(const q of [...S.spec]){if(q.late&&S.players.length<8){S.spec.splice(S.spec.indexOf(q),1);S.players.push({id:q.id,name:q.name,skin:q.skin,lives:3,score:0,alive:true})}}}
 function broadcast(){if(isHost&&net&&S)net.send({t:'state',s:S})}
 function fx(m){net.send(Object.assign({t:'fx'},m));playFx(m)}
 function changed(){broadcast();render()}
@@ -710,20 +731,34 @@ function checkOver(){if(alive().length<=1){S.phase='over';const w=alive()[0]||[.
 function loseLife(p,why){p.lives--;if(p.lives<=0)p.alive=false;fx({k:'life',id:p.id,msg:why,dead:!p.alive})}
 function hostAction(m){
   if(!S||!m)return;
+  S.spec=S.spec||[];
   if(m.t==='join'){
-    if(!S.players.find(p=>p.id===m.id)){
-      if(S.phase!=='lobby'){net.send({t:'err',to:m.id,msg:'A partida já começou, espere a próxima'});return}
-      if(S.players.length>=8)return;
-      S.players.push({id:m.id,name:String(m.name).slice(0,14),lives:3,score:0,alive:true,skin:m.skin?cleanSkin(m.skin):randSkin()});
+    if(banned.has(m.id)){net.send({t:'kicked',to:m.id});return}
+    if(!S.players.find(p=>p.id===m.id)&&!S.spec.find(p=>p.id===m.id)){
+      if(S.players.length+S.spec.length>=14)return;
+      const o={id:m.id,name:String(m.name).slice(0,14),skin:m.skin?cleanSkin(m.skin):randSkin()};
+      if(S.phase==='lobby'&&S.players.length<8)S.players.push(Object.assign(o,{lives:3,score:0,alive:true}));
+      else S.spec.push(Object.assign(o,{late:true})); // chegou com a partida rolando: assiste e entra na próxima
     }
     changed();
   }
-  if(m.t==='game'&&m.id===myId&&S.phase!=='playing'&&(m.g==='words'||m.g==='mono'||m.g==='uno'||isBG(m.g))){S.game=m.g;if(S.phase==='over')S.phase='lobby';changed();return}
-  if(m.t==='lobby'&&m.id===myId&&S.phase==='over'){S.phase='lobby';changed();return}
+  if(m.t==='role'&&m.id===myId&&m.pid!==myId){
+    const pid=m.pid,ip=S.players.findIndex(p=>p.id===pid),is=S.spec.findIndex(p=>p.id===pid);
+    if(m.to==='kick'){
+      if(ip>=0&&S.phase==='playing')return;
+      if(ip>=0)S.players.splice(ip,1);else if(is>=0)S.spec.splice(is,1);else return;
+      banned.add(pid);net.send({t:'kicked',to:pid});changed();return}
+    if(S.phase==='playing')return;
+    if(m.to==='watch'&&ip>=0){const p=S.players.splice(ip,1)[0];S.spec.push({id:p.id,name:p.name,skin:p.skin,late:false});changed();return}
+    if(m.to==='play'&&is>=0&&S.players.length<8){const p=S.spec.splice(is,1)[0];S.players.push({id:p.id,name:p.name,skin:p.skin,lives:3,score:0,alive:true});changed();return}
+    return}
+  if(m.t==='game'&&m.id===myId&&S.phase!=='playing'&&(m.g==='words'||m.g==='mono'||m.g==='uno'||isBG(m.g))){S.game=m.g;if(S.phase==='over')S.phase='lobby';promoteLate();changed();return}
+  if(m.t==='lobby'&&m.id===myId&&S.phase==='over'){S.phase='lobby';promoteLate();changed();return}
   if(m.t&&m.t.startsWith('m_')){if(S.game==='mono')monoAction(m);return}
   if(m.t&&m.t.startsWith('u_')){if(S.game==='uno')unoAction(m);return}
   if(m.t&&m.t.startsWith('b_')){if(isBG(S.game))boardAction(m);return}
   if(m.t==='start'&&m.id===myId&&S.phase!=='playing'){
+    promoteLate();
     if(S.players.length<2)return;
     if(S.game==='mono'){monoStart();changed();return}
     if(S.game==='uno'){unoStart();changed();return}
@@ -734,7 +769,7 @@ function hostAction(m){
     Object.assign(S,{phase:'playing',turn:0,letter:null,words:[],baseMs:sec*1000,turnMs:sec*1000,msLeft:sec*1000,errs:0,maxErrs:errs,maxLives:lives,conn,winner:null,typing:''});
     S.round++;changed();
   }
-  if(m.t==='skin'){const p=S.players.find(p=>p.id===m.id);if(p){p.skin=cleanSkin(m.skin);changed()}return}
+  if(m.t==='skin'){const p=S.players.find(p=>p.id===m.id)||S.spec.find(p=>p.id===m.id);if(p){p.skin=cleanSkin(m.skin);changed()}return}
   if(m.t==='typing'&&S.phase==='playing'){const p=S.players[S.turn];if(p&&p.id===m.id){S.typing=String(m.text).slice(0,30);net.send({t:'typing',id:m.id,text:S.typing});showTyping(m.id,S.typing)}}
   if(m.t==='word'&&S.phase==='playing'){
     const p=S.players[S.turn];if(!p||p.id!==m.id)return;
@@ -771,6 +806,7 @@ function clientHandle(m){
   if(!m)return;
   if(m.t==='state'){const first=!S;S=m.s;hostId=S.host;localDeadline=Date.now()+S.msLeft;if(first)enter();else render()}
   else if(m.t==='err'&&m.to===myId)hint(m.msg,true);
+  else if(m.t==='kicked'&&m.to===myId){alert('O dono da mesa removeu você da sala.');location.reload()}
   else if(m.t==='fx')playFx(m);
   else if(m.t==='typing'&&m.id!==myId)showTyping(m.id,m.text);
 }
@@ -779,6 +815,18 @@ $('bStart').onclick=()=>act({t:'start'});
 document.querySelectorAll('.gamePick button').forEach(b=>b.onclick=()=>act({t:'game',g:b.dataset.g}));
 $('bAgain').onclick=()=>act({t:'start'});
 $('bLobby').onclick=()=>act({t:'lobby'});
+// ---- gerenciar pessoas (só o dono da mesa) ----
+function renderRoster(){if(!S||$('vRoster').classList.contains('hide'))return;
+  const playing=S.phase==='playing',row=(p,spec)=>{const me=p.id===S.host;
+    return `<div class="rr"><span>${me?'👑 ':''}${esc(p.name)}${p.id===myId?' (você)':''}${spec&&p.late?' · entra na próxima':''}</span>${me?'':
+      (spec?`<button data-r="play" data-p="${p.id}" ${playing||S.players.length>=8?'disabled':''} title="${playing?'Só entre partidas':''}">🎮 Jogar</button>`:`<button data-r="watch" data-p="${p.id}" ${playing?'disabled':''} title="${playing?'Só entre partidas':''}">👀 Assistir</button>`)
+      +`<button class="bad" data-r="kick" data-p="${p.id}" ${!spec&&playing?'disabled':''} title="Remover da sala">🚪 Remover</button>`}</div>`};
+  setH('rosterBody',`<div class="rh">🎮 JOGANDO (${S.players.length})</div>${S.players.map(p=>row(p,false)).join('')||'<div class="mut">ninguém</div>'}<div class="rh">👀 ASSISTINDO (${(S.spec||[]).length})</div>${(S.spec||[]).map(p=>row(p,true)).join('')||'<div class="mut" style="font-size:13px;color:#888">ninguém assistindo</div>'}${playing?'<div style="font-size:12px;color:#888;margin-top:8px">Durante a partida só dá para remover quem está assistindo. Mudar jogar/assistir só entre partidas.</div>':''}`)}
+function openRoster(on){$('vRoster').classList.toggle('hide',!on);if(on){$('rosterBody')._h=null;renderRoster()}}
+$('rosterBtn').onclick=()=>openRoster(true);$('bRoster2').onclick=()=>openRoster(true);$('rosterClose').onclick=()=>openRoster(false);
+$('vRoster').onclick=e=>{if(e.target.id==='vRoster')openRoster(false);const b=e.target.closest('button[data-r]');if(!b||b.disabled)return;
+  if(b.dataset.r==='kick'&&!confirm('Remover '+(S.players.concat(S.spec||[]).find(p=>p.id===b.dataset.p)||{name:'essa pessoa'}).name+' da sala?'))return;
+  act({t:'role',pid:b.dataset.p,to:b.dataset.r})};
 let typT=0;
 $('iWord').addEventListener('input',()=>{const v=$('iWord').value;showTyping(myId,v);sfx.key();clearTimeout(typT);typT=setTimeout(()=>act({t:'typing',text:v}),40)});
 function sendWord(){if($('iWord').disabled)return;const w=$('iWord').value.trim();if(!w)return;act({t:'word',word:w})}
@@ -1312,7 +1360,7 @@ function updateUno(){const U=S.u;unoG.visible=true;
   const ids=new Set(S.players.map(p=>p.id));for(const [id,f] of uFans)if(!ids.has(id)){unoG.remove(f.g);uFans.delete(id)}
   S.players.forEach(p=>{let f=uFans.get(p.id);if(!f){f={g:new THREE.Group(),n:-1};unoG.add(f.g);uFans.set(p.id,f)}
     const n=Math.min(U.hands[p.id].length,14);if(n!==f.n){f.n=n;while(f.g.children.length)f.g.remove(f.g.children[0]);
-      for(let k=0;k<n;k++){const m=cardMesh('back');m.scale.setScalar(.6);m.position.set((k-(n-1)/2)*.17,UY+.01+k*.003,0);m.rotation.z=(k-(n-1)/2)*-.05;f.g.add(m)}}
+      for(let k=0;k<n;k++){const m=cardMesh('back');m.castShadow=false;m.scale.setScalar(.6);m.position.set((k-(n-1)/2)*.17,UY+.01+k*.003,0);m.rotation.z=(k-(n-1)/2)*-.05;f.g.add(m)}}
     const c=chars.get(p.id);if(c){const d=c.target.clone().setY(0).normalize();f.g.position.copy(d.multiplyScalar(TABLE_R-.55));f.g.rotation.y=Math.atan2(d.x,d.z)}});
   // animações de jogar/comprar
   if(U.last&&U.last.seq!==uLastPlay){const first=uLastPlay===-1;uLastPlay=U.last.seq;if(!first){const m=cardMesh(U.last.c);unoG.add(m);uFly.push({m,from:seatPos(U.last.id,TABLE_R-.5).setY(UY+.6),to:new THREE.Vector3(.35,UY+.05,0),t:0,spin:2});sfx.card();if(uPile.length)uPile[uPile.length-1].visible=false;uFly[uFly.length-1].reveal=uPile[uPile.length-1]}}
@@ -1337,6 +1385,7 @@ function renderUno(){const U=S.u;if(!U)return;buildUnoUI();ensureUno();updateUno
   let info;
   if(mine){info=U.pend?`<b>Sua vez!</b> Rebata com ${uTop()==='W4'?`+4 ou +2 ${UCOLN[U.color]}`:'+2 ou +4'}, ou compre ${U.pend} cartas.`:U.drawn!==null?'Você comprou uma carta que serve: jogue ela ou passe.':'<b>Sua vez!</b> Jogue uma carta ou compre.'}
   else info=`Vez de <b>${esc(cur.name)}</b>`;
+  const spec=!S.players.some(p=>p.id===myId);if(spec)info='👀 Você está assistindo · '+info;
   setH('uInfo',info);
   let b='';
   if(mine)b+=`<button data-a="draw" class="acc">${U.pend?`😵 Comprar ${U.pend}`:U.drawn!==null?'⏭️ Passar':'🃏 Comprar carta'}</button>`;
@@ -1687,7 +1736,8 @@ function playBgFx(m){if(m.k==='pop')showPop(m)}
 function renderLobby(){
   if(!S||S.phase!=='lobby')return;
   $('tCode').textContent=roomCode;
-  $('tCount').textContent=`${S.players.length} na mesa · passe o código pros amigos`;
+  const ns=(S.spec||[]).length,iSp=(S.spec||[]).some(p=>p.id===myId);
+  $('tCount').textContent=`${S.players.length} jogando${ns?` · 👀 ${ns} assistindo`:''} · passe o código pros amigos`+(iSp?' · você está assistindo (o dono pode te colocar no jogo)':'');
   $('hostCtl').classList.toggle('hide',!isHost);$('waitHost').classList.toggle('hide',isHost);
   const mono=S.game!=='words';
   $('gameName').textContent={mono:'🏙️ Banco Imobiliário',uno:'🃏 Uno',words:'🔤 Conecte as Palavras',dama:'⚪ Dama',xadrez:'♞ Xadrez',naval:'🚢 Batalha Naval'}[S.game]+(isBG(S.game)&&S.players.length>2?' — só 2 jogam, os outros assistem':'');
@@ -1702,7 +1752,9 @@ function renderLobby(){
 function render(){
   if(!S)return;
   syncChars();
-  const ph=S.phase;
+  const ph=S.phase,iSpec=(S.spec||[]).some(p=>p.id===myId);
+  document.documentElement.dataset.g=S.game;
+  $('roomTag').textContent='Mesa '+roomCode+(iSpec?' · 👀 assistindo':'');$('rosterBtn').classList.toggle('hide',!isHost);renderRoster();
   if(ph==='playing'&&editing)openSkin(false);
   $('skinBtn').classList.toggle('hide',editing||ph==='playing');
   $('vLobby').classList.toggle('hide',ph!=='lobby'||editing);
