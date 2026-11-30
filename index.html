@@ -95,7 +95,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #uLog{left:10px;bottom:250px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45}
 #uBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(900px,98vw);background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
 #uBar .timer{width:100%;height:7px}#uBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#uBtns button{font-size:15px;padding:9px 14px}#uBtns .bad{background:var(--bad)}#uBtns .ghost{background:#5a6390}#uBtns .small{font-size:12px;padding:7px 9px}
-.unoB{background:#e53935;animation:pulse .5s infinite;position:relative;overflow:hidden;font-size:22px!important;padding:12px 30px!important}.unoT{position:absolute;left:0;bottom:0;height:5px;background:#fff;animation:unoT 1.5s linear forwards}@keyframes unoT{from{width:100%}to{width:0}}@keyframes pulse{50%{transform:scale(1.08)}}
+.unoB{background:#e53935;animation:pulse .5s infinite;position:relative;overflow:hidden;font-size:22px!important;padding:12px 30px!important}#uno>#uUnoB{z-index:9;box-shadow:0 6px 24px #000a}.unoT{position:absolute;left:0;bottom:0;height:5px;background:#fff;animation:unoT 1.5s linear forwards}@keyframes unoT{from{width:100%}to{width:0}}@keyframes pulse{50%{transform:scale(1.08)}}
 #uHand{display:flex;gap:0;overflow-x:auto;max-width:100%;padding:10px 6px 4px;min-height:110px}
 .uc{width:72px;flex:0 0 auto;margin-right:-14px;border-radius:9px;box-shadow:0 3px 8px #0005;transition:transform .12s;cursor:pointer}
 .uc.ok:hover{transform:translateY(-14px)}.uc.ok{outline:3px solid #2fcf7f}.uc.no{filter:brightness(.55);cursor:not-allowed}
@@ -252,6 +252,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
   <div id="uPlayers"></div>
   <div id="uTop"></div>
   <div id="uLog"></div>
+  <button id="uUnoB" class="unoB big hide" data-a="uno"></button>
   <div id="uBar"><div id="uInfo"></div><div class="timer"><i id="uTimer"></i></div><div id="uBtns"></div><div id="uHand"></div></div>
   <div id="uColor" class="hide"><div class="panel"><b>Escolha a cor</b><div class="cols"><button data-c="r" style="background:#e53935">Vermelho</button><button data-c="g" style="background:#43a047">Verde</button><button data-c="b" style="background:#1e88e5">Azul</button><button data-c="y" style="background:#fbc02d">Amarelo</button></div><button style="background:#5a6390;width:100%;margin-top:8px">Cancelar</button></div></div>
 </div>
@@ -1326,6 +1327,7 @@ function buildUnoUI(){if(unoUIBuilt)return;unoUIBuilt=true;
   $('uHand').onclick=e=>{const el=e.target.closest('.uc');if(!el||el.classList.contains('no'))return;const idx=+el.dataset.i,c=S.u.hands[myId][idx];
     if(uWild(c)){uPickIdx=idx;$('uColor').classList.remove('hide');return}act({t:'u_play',idx})};
   $('uColor').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('uColor').classList.add('hide');if(b.dataset.c&&uPickIdx!==null)act({t:'u_play',idx:uPickIdx,c:b.dataset.c});uPickIdx=null};
+  $('uUnoB').onclick=()=>act({t:'u_uno'});
   $('uBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='finish'&&!b.dataset.c){b.dataset.c=1;b.textContent='Encerrar mesmo?';return}act({t:'u_'+b.dataset.a})}}
 function renderUno(){const U=S.u;if(!U)return;buildUnoUI();ensureUno();updateUno();
   const cur=S.players[S.turn],mine=cur&&cur.id===myId,hand=U.hands[myId]||[];if(U.unoWait&&U.unoWait.id===myId&&renderUno.uw!==U.unoWait.seq){renderUno.uw=U.unoWait.seq;sfx.turn()}
@@ -1338,7 +1340,15 @@ function renderUno(){const U=S.u;if(!U)return;buildUnoUI();ensureUno();updateUno
   setH('uInfo',info);
   let b='';
   if(mine)b+=`<button data-a="draw" class="acc">${U.pend?`😵 Comprar ${U.pend}`:U.drawn!==null?'⏭️ Passar':'🃏 Comprar carta'}</button>`;
-  if(U.unoWait&&U.unoWait.id===myId)b+=`<button data-a="uno" class="unoB big">📣 UNO!<i class="unoT"></i></button>`;
+  // botão UNO aparece num canto aleatório da tela (muda a cada vez)
+  const ub=$('uUnoB'),uw=U.unoWait&&U.unoWait.id===myId?U.unoWait:null;
+  if(!uw){ub.classList.add('hide');ub.dataset.seq=''}
+  else if(ub.dataset.seq!==String(uw.seq)){
+    ub.dataset.seq=uw.seq;ub.innerHTML='📣 UNO!<i class="unoT"></i>';ub.classList.remove('hide');
+    const W=innerWidth,H=innerHeight,bw=ub.offsetWidth||170,bh=ub.offsetHeight||60,m=12,j=()=>Math.random()*60;
+    const top=Math.random()<.5,left=Math.random()<.5,minY=top?m:H-bh-m-(innerWidth<innerHeight?270:250);
+    const x=left?m+j():W-bw-m-j(),y=top?m+55+j():Math.max(m,minY-j());
+    ub.style.left=Math.max(0,Math.min(W-bw,x))+'px';ub.style.top=Math.max(0,Math.min(H-bh,y))+'px';ub.style.right=ub.style.bottom='auto'}
   if(isHost)b+=`<button data-a="finish" class="ghost small">🏁 Encerrar</button>`;
   setH('uBtns',b);
   setH('uHand',hand.map((c,i)=>{const ok=mine&&uCanPlay(c)&&(U.drawn===null||U.drawn===i);return`<img class="uc ${ok?'ok':'no'}" data-i="${i}" src="${uURL(c)}" title="${uName(c)}">`}).join(''));
