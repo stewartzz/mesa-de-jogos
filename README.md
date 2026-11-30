@@ -7,6 +7,11 @@ Jogos de mesa multiplayer 3D que rodam direto no navegador, sem instalar nada e 
 - **Palavras** — jogo de palavras em português, com tempo, letras e erros limitados.
 - **Banco Imobiliário** — tabuleiro 3D de 40 casas, com compra de propriedades, casas, prisão e falência.
 - **Uno** — partida de cartas.
+- **Dama** — dama brasileira: captura obrigatória pela maioria, homens capturam para trás e dama voadora.
+- **Xadrez** — regras completas: xeque, xeque-mate, roque, en passant, promoção e empates (afogamento, repetição, 50 lances, material insuficiente).
+- **Batalha Naval** — cada um posiciona sua frota em segredo e atira no mar do outro (opção de atirar de novo ao acertar).
+
+Dama, Xadrez e Batalha Naval são para 2 jogadores; os demais da mesa assistem.
 
 Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do tabuleiro) e escolher o cenário (céu, pôr do sol, noite ou uma imagem sua).
 
