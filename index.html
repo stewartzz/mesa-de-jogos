@@ -15,6 +15,11 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,san
 .lab .nm{display:inline-block;background:#0008;color:#fff;font-weight:600;font-size:14px;padding:2px 9px;border-radius:8px}
 .lab .nm.me{background:#3d8bffcc}
 .lab .hp{font-size:13px;margin-top:2px;text-shadow:0 1px 2px #0006}
+.cb{position:absolute;left:50%;bottom:100%;transform:translateX(-50%) scale(.6);transform-origin:50% 100%;opacity:0;transition:opacity .18s,transform .18s;background:#fff;color:#222;font-weight:600;font-size:14px;line-height:1.25;padding:7px 12px;border-radius:14px;box-shadow:0 3px 10px #0005;width:max-content;max-width:190px;white-space:normal;word-break:break-word;pointer-events:none;margin-bottom:5px;text-align:center}
+.cb::after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
+.cb.on{opacity:1;transform:translateX(-50%) scale(1)}
+@media (max-width:700px){.cb{font-size:13px;max-width:150px;padding:6px 10px}}
+html:not([data-g="words"]) .bub{display:none}
 .bub{display:inline-block;background:#fff;color:#111;font-weight:700;font-size:clamp(18px,3.4vw,30px);letter-spacing:1px;padding:4px 14px;border-radius:12px;border:3px solid #111;margin-bottom:6px;min-width:40px;text-transform:uppercase;box-shadow:0 4px 0 #0003}
 .bub.ok{background:#c9ffe2;border-color:#1a9c5b}
 .bub.err{background:#ffd3db;border-color:#d81b45;animation:sh .35s}
@@ -61,7 +66,11 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #chain .w{background:#fffd;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:600;color:#222}
 #chain .w b{color:#e8590c}
 #roomTag{top:10px;right:10px;background:#0007;color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:600}
-#viewCtl{bottom:12px;right:12px;display:flex;gap:6px}#viewCtl select{width:auto;font-size:13px;padding:6px 8px;background:#000a;color:#fff;border:0}#camBtn,#musBtn{font-size:13px;padding:8px 10px;background:#0007}#musVol{width:80px;padding:0;accent-color:#ff9f1c;background:transparent;border:0}#musBtn.off{opacity:.5}
+#viewCtl{bottom:12px;right:12px;display:flex;gap:6px;z-index:9}#viewCtl select{width:auto;font-size:13px;padding:6px 8px;background:#000a;color:#fff;border:0}#menuBtn{font-size:16px;padding:6px 10px;background:#0007}#menuWrap{position:relative}
+#menuPop{position:absolute;right:0;bottom:calc(100% + 8px);width:250px;background:#fffffff2;color:var(--txt);border-radius:14px;box-shadow:0 8px 30px #0006;padding:10px 12px;z-index:9;display:flex;flex-direction:column;gap:10px}
+#menuPop .mrow{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px;font-weight:600}
+#menuPop select{background:#eef2ff;color:var(--txt);width:auto;font-size:14px;padding:6px 8px}
+#musBtn{font-size:13px;padding:7px 10px;background:#5a6390}#musVol{width:90px;padding:0;accent-color:#ff9f1c;background:transparent;border:0}#musBtn.off{opacity:.55}
 #skinBtn{bottom:12px;left:12px;font-size:15px;padding:10px 14px;background:#9b5de5}
 #vSkin{left:12px;bottom:12px;width:min(380px,94vw);max-height:calc(100vh - 24px);overflow:auto}
 #vSkin .panel{padding:14px}
@@ -151,7 +160,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><select id="sBg"><option value="ceu">🌤️ Céu</option><option value="sunset">🌅 Pôr do sol</option><option value="noite">🌙 Noite</option><option value="img">🖼️ Imagem do PC…</option></select><button id="musBtn" title="Música">🎵</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><button id="camBtn">🎥 Câmera</button><input type="file" id="fBg" accept="image/*" class="hide"></div>
+<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option></select></div></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -315,7 +324,7 @@ try{const v=JSON.parse(localStorage.getItem('ctw_music'));if(v){MUS.on=!!v.on;MU
 const midi=n=>440*Math.pow(2,(n-69)/12),SPB=60/100/2;
 const PROG=[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[57,60,64],[53,57,60],[55,59,65]];
 function musNote(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+d+.05)}
-function musApply(){if(MUS.gain)MUS.gain.gain.setTargetAtTime(MUS.on?MUS.vol*.5:0,AC.currentTime,.1);$('musBtn').classList.toggle('off',!MUS.on);$('musBtn').textContent=MUS.on?'🎵':'🔇';$('musVol').value=Math.round(MUS.vol*100);try{localStorage.setItem('ctw_music',JSON.stringify({on:MUS.on,vol:MUS.vol}))}catch(e){}}
+function musApply(){if(MUS.gain)MUS.gain.gain.setTargetAtTime(MUS.on?MUS.vol*.5:0,AC.currentTime,.1);$('musBtn').classList.toggle('off',!MUS.on);$('musBtn').textContent=MUS.on?'🎵 Ligada':'🔇 Desligada';$('musVol').value=Math.round(MUS.vol*100);try{localStorage.setItem('ctw_music',JSON.stringify({on:MUS.on,vol:MUS.vol}))}catch(e){}}
 function musTick(){while(MUS.next<AC.currentTime+.3){const s=MUS.step,b=s%8,ch=PROG[Math.floor(s/8)%8],t=MUS.next;
   if(b===0||b===4)musNote(midi(ch[0]-24),t,SPB*3.6,'triangle',.45);
   if(b===2||b===6)musNote(midi(ch[0]-12),t,SPB*1.2,'triangle',.18);
@@ -568,7 +577,7 @@ function ensureLabels(){
   for(const [id,l] of labels) if(!ids.has(id)){l.el.remove();labels.delete(id)}
   S.players.forEach(p=>{
     let l=labels.get(p.id);
-    if(!l){const el=document.createElement('div');el.className='lab';el.innerHTML='<div><span class="bub empty"></span></div><span class="nm"></span><div class="hp"></div>';$('labels').appendChild(el);l={el,bub:el.querySelector('.bub'),nm:el.querySelector('.nm'),hp:el.querySelector('.hp'),text:'',mode:''};labels.set(p.id,l)}
+    if(!l){const el=document.createElement('div');el.className='lab';el.innerHTML='<div class="cb"></div><div><span class="bub empty"></span></div><span class="nm"></span><div class="hp"></div>';$('labels').appendChild(el);l={el,cb:el.querySelector('.cb'),bub:el.querySelector('.bub'),nm:el.querySelector('.nm'),hp:el.querySelector('.hp'),text:'',mode:''};labels.set(p.id,l)}
     l.nm.textContent=p.name;l.nm.classList.toggle('me',p.id===myId);
     l.hp.textContent=S.phase==='lobby'?(p.id===hostId?'👑 dono':''):isBG(S.game)&&S.b?bgTag(p.id):S.game==='uno'&&S.u?'🃏 '+S.u.hands[p.id].length:S.game==='mono'&&S.m?(p.alive?money(S.m.cash[p.id]):'💀 faliu'):(p.alive?'❤️'.repeat(Math.max(0,p.lives)):'💀');
   });
@@ -588,7 +597,10 @@ function floatText(id,text,color){
 
 // câmera
 let camMode='auto';const camPos=new THREE.Vector3(0,10,12),camLook=new THREE.Vector3(0,1.6,0);
-$('camBtn').onclick=()=>{camMode=camMode==='auto'?'top':'auto';$('camBtn').textContent=camMode==='auto'?'🎥 Câmera':'🎥 Visão geral'};
+$('camSel').onchange=()=>{camMode=$('camSel').value};
+$('menuBtn').onclick=e=>{e.stopPropagation();$('menuPop').classList.toggle('hide')};
+$('menuPop').onclick=e=>e.stopPropagation();
+addEventListener('click',()=>$('menuPop').classList.add('hide'));
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -690,16 +702,6 @@ function openSkin(on){editing=on;$('vSkin').classList.toggle('hide',!on);$('skin
 $('skinBtn').onclick=()=>openSkin(true);$('bSkinClose').onclick=()=>openSkin(false);
 $('bRand').onclick=()=>{mySkin=randSkin();if(Math.random()<.12)mySkin.sp='dog';buildSkinRows();saveSkin()};
 
-// =============== fundo ===============
-const BGS={ceu:['#8ecbff','#ffffff',.75,.85],sunset:['#ff9e6d','#ffd6a5',.6,.7],noite:['#0d1b3e','#9bb0ff',.35,.35]};
-function setBg(k,tex){
-  if(tex){scene.background=tex;scene.fog=null;return}
-  const b=BGS[k]||BGS.ceu;scene.background=new THREE.Color(b[0]);scene.fog=new THREE.Fog(b[0],30,70);hemi.intensity=b[2];sun.intensity=b[3];sun.color.set(b[1]==='#ffffff'?'#fff6e0':b[1]);
-  try{localStorage.setItem('ctw_bg',k)}catch(e){}
-}
-$('sBg').onchange=()=>{if($('sBg').value==='img'){$('fBg').click();return}setBg($('sBg').value)};
-$('fBg').onchange=()=>{const f=$('fBg').files[0];if(!f)return;const url=URL.createObjectURL(f);new THREE.TextureLoader().load(url,t=>{setBg(null,t)})};
-try{const b=localStorage.getItem('ctw_bg');if(b&&BGS[b]){$('sBg').value=b;setBg(b)}}catch(e){}
 
 // =============== menu ===============
 function getName(){const n=$('iName').value.trim();if(!n){$('mMenu').textContent='Digite um apelido';$('iName').focus();return null}try{localStorage.setItem('ctw_name',n)}catch(e){}return n}
@@ -830,9 +832,13 @@ document.querySelectorAll('.gamePick button').forEach(b=>b.onclick=()=>act({t:'g
 $('bAgain').onclick=()=>act({t:'start'});
 $('bLobby').onclick=()=>act({t:'lobby'});
 // ---- chat da mesa ----
-let chatSeen=0,chatInit=false,chatUnread=0,chatOpen=false;
+let chatSeen=0,chatInit=false,chatUnread=0,chatOpen=false,bubSeen=0;
+// balão de fala (estilo Roblox) em cima da cabeça de quem falou
+function chatBubble(id,text){const l=labels.get(id);if(!l||!l.cb)return;l.cb.textContent=text;l.cb.classList.add('on');l.el.style.zIndex=3;
+  clearTimeout(l.cbT);l.cbT=setTimeout(()=>{l.cb.classList.remove('on');l.el.style.zIndex=''},Math.min(9000,3500+text.length*70))}
 function renderChat(){if(!S)return;const c=S.chat||[],last=c.length?c[c.length-1].n:0;
-  if(!chatInit){chatInit=true;chatSeen=last}
+  if(!chatInit){chatInit=true;chatSeen=last;bubSeen=last}
+  if(last>bubSeen){c.filter(x=>x.n>bubSeen).forEach(x=>chatBubble(x.id,x.t));bubSeen=last}
   if(chatOpen){const el=$('chatLog'),near=el.scrollHeight-el.scrollTop-el.clientHeight<60;
     setH('chatLog',c.length?c.map(x=>`<div class="cm ${x.id===myId?'me':''}"><b>${esc(x.name)}:</b> ${esc(x.t)}</div>`).join(''):'<div class="cs">Ninguém falou nada ainda 👋</div>');
     if(near||chatSeen!==last)el.scrollTop=el.scrollHeight;chatSeen=last;chatUnread=0}

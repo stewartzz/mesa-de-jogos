@@ -15,7 +15,7 @@ Dama, Xadrez e Batalha Naval são para 2 jogadores; os demais da mesa assistem.
 
 Tem chat da mesa (botão 💬) para jogadores e espectadores.
 
-Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do tabuleiro) e escolher o cenário (céu, pôr do sol, noite ou uma imagem sua).
+Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do tabuleiro).
 
 ## Como jogar
 
