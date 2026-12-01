@@ -184,9 +184,9 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
     </details>
     <details><summary>📜 Regras — Dama</summary>
       ⚪ 2 jogam (os outros assistem). Brancas começam. Peças andam na diagonal pra frente, uma casa.<br>
-      ⚔️ <b>Captura é obrigatória</b> e vale a <b>maior sequência</b> possível. Homens também capturam pra trás.<br>
+      ⚔️ <b>Captura é obrigatória</b>, mas você escolhe qual: <b>não precisa comer o máximo de peças</b> (sem lei da maioria). Uma vez começada, a sequência de uma peça continua até acabar. Homens também capturam pra trás.<br>
       👑 Chegou na última fileira, vira dama: anda e captura de longe, em qualquer distância na diagonal.<br>
-      🖱️ Clique na peça (as que podem jogar ficam com um anel verde) e depois nas casas do caminho — numa captura múltipla, clique em cada casa onde a peça pousa.<br>
+      🖱️ O jogo não mostra quais peças podem jogar: clique na peça e ele mostra o caminho dela, depois clique nas casas — numa captura múltipla, clique em cada casa onde a peça pousa.<br>
       🏆 Vence quem deixar o outro sem peças ou sem jogadas.
     </details>
     <details><summary>📜 Regras — Xadrez</summary>
@@ -1416,7 +1416,7 @@ const N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const isWp=p=>p>='A'&&p<='Z';
 const NSH=[5,4,3,3,2],NAVL={5:'Porta-aviões',4:'Encouraçado',3:'Cruzador',2:'Destroyer'};
 
-// ---------- Dama brasileira (regras): captura obrigatória pela maioria, homens capturam pra trás, dama voadora ----------
+// ---------- Dama brasileira (regras): captura obrigatória (sem lei da maioria), homens capturam pra trás, dama voadora ----------
 // tabuleiro: 64 casas (r*8+c); 'w'/'W' brancas (homem/dama), 'b'/'B' pretas, '' vazio. Casas escuras: (r+c) ímpar.
 const dOwn=(p,s)=>s===0?(p==='w'||p==='W'):(p==='b'||p==='B');
 function damaMoves(a,s){
@@ -1432,7 +1432,7 @@ function damaMoves(a,s){
           let r2=r+dr,c2=c+dc;while(r2>=0&&r2<8&&c2>=0&&c2<8&&!b[r2*8+c2]){const l=r2*8+c2;more=true;walk(l,path.concat(l),cp.concat(m));r2+=dr;c2+=dc}}}
       if(!more&&cp.length){caps.push({f:i,path,cp});if(cp.length>best)best=cp.length}};
     walk(i,[],[])}
-  if(caps.length)return caps.filter(m=>m.cp.length===best);
+  if(caps.length)return caps; // captura é obrigatória, mas SEM lei da maioria: o jogador escolhe qualquer captura (não é induzido ao combo)
   const out=[];
   for(let i=0;i<64;i++){const p=a[i];if(!p||!dOwn(p,s))continue;const r=i>>3,c=i&7;
     if(p==='W'||p==='B'){for(const [dr,dc] of DG){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8&&!a[rr*8+cc]){out.push({f:i,path:[rr*8+cc],cp:[]});rr+=dr;cc+=dc}}}
@@ -1643,7 +1643,7 @@ function bgDrawHL(){if(!bgHL)return;while(bgHL.children.length)bgHL.remove(bgHL.
   if(L){[L.f].concat(L.path||[L.to]).forEach(i=>hlAdd(PGEO.sq,'#ffe066',.45,bgPos(i)))}
   if(S.game==='xadrez'&&B.chk){const k=B.a.indexOf(B.t===0?'K':'k');if(k>=0)hlAdd(PGEO.sq,'#ff3b3b',.6,bgPos(k))}
   if(!mine)return;const legal=bgLegal();
-  if(!bgSel){[...new Set(legal.map(m=>m.f))].forEach(i=>hlAdd(PGEO.ring,'#2fcf7f',.9,bgPos(i)))}
+  if(!bgSel){if(S.game!=='dama')[...new Set(legal.map(m=>m.f))].forEach(i=>hlAdd(PGEO.ring,'#2fcf7f',.9,bgPos(i)))} // na dama não entrega quais peças podem jogar/comer
   else{hlAdd(PGEO.sq,'#2fcf7f',.55,bgPos(bgSel.f));
     if(S.game==='dama'){const cand=legal.filter(m=>m.f===bgSel.f&&bgSel.steps.every((v,k)=>m.path[k]===v));
       bgSel.steps.forEach(i=>hlAdd(PGEO.sq,'#7dd3fc',.55,bgPos(i)));
@@ -1684,6 +1684,8 @@ function navClick(p){const B=S.b,me=B.seats.indexOf(myId);if(me<0)return;const h
 function damaClick(i){const legal=bgLegal();
   if(bgSel){const cand=legal.filter(m=>m.f===bgSel.f&&bgSel.steps.every((v,k)=>m.path[k]===v)&&m.path[bgSel.steps.length]===i);
     if(cand.length){bgSel.steps.push(i);if(cand.some(m=>m.path.length===bgSel.steps.length)){act({t:'b_move',f:bgSel.f,path:bgSel.steps});bgSel=null}bgDrawHL();return}}
+  const own=S.b.a[i]&&dOwn(S.b.a[i],S.b.t);
+  if(own&&!legal.some(m=>m.f===i))bgSay('Essa peça não pode jogar agora');
   bgSel=legal.some(m=>m.f===i)&&!(bgSel&&bgSel.f===i&&!bgSel.steps.length)?{f:i,steps:[]}:null;bgDrawHL()}
 function chessClick(i){const legal=bgLegal();
   if(bgSel){const ms=legal.filter(m=>m.f===bgSel.f&&m.t===i);
@@ -1723,7 +1725,6 @@ function renderBG(){const B=S.b;if(!B)return;bgBuildUI();bgScene();
   else if(mine){
     if(naval)info='<b>Sua vez!</b> Clique no <b>mar inimigo</b> (à direita) pra atirar.';
     else{const legal=bgLegal();info=`<b>Sua vez!</b> Você joga de ${me?'⚫ pretas':'⚪ brancas'}.`;
-      if(S.game==='dama'&&legal.length&&legal[0].cp.length)info+=' <b>Captura obrigatória!</b>';
       if(S.game==='xadrez'&&B.chk)info+=' <b>⚠️ Você está em xeque!</b>'}}
   else info=`Vez de <b>${nm(B.seats[B.t])}</b>`+(S.game==='xadrez'&&B.chk?' (em xeque)':'');
   if(bgFlash)info=`<span style="color:#e03131">${bgFlash}</span> `+info;
