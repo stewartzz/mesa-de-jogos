@@ -110,6 +110,12 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 html:not([data-g="mono"]):not([data-g="words"]) #mCard{left:auto;right:10px;top:150px;transform:none;width:min(250px,42vw);padding:10px 12px;border-width:3px;animation:ppR .35s}
 html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}html:not([data-g="mono"]):not([data-g="words"]) #mCard .popI{font-size:28px}
 @keyframes ppR{0%{transform:translateX(40px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#chatBtn{position:relative;font-size:16px;padding:6px 10px;background:#0007}#chatBadge{position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;border-radius:10px;font-size:11px;min-width:18px;padding:1px 4px;text-align:center}
+#chat{right:12px;bottom:58px;width:min(320px,calc(100vw - 24px));height:min(300px,50vh);background:#fffffff2;border-radius:14px;box-shadow:0 8px 30px #0006;display:flex;flex-direction:column;color:var(--txt);z-index:8;overflow:hidden}
+#chatHead{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#3d8bff;color:#fff}#chatHead button{background:transparent;box-shadow:none;padding:0 4px;font-size:16px;color:#fff}
+#chatLog{flex:1;overflow-y:auto;padding:8px 10px;font-size:14px;line-height:1.35;word-break:break-word}#chatLog .cm{margin-bottom:5px}#chatLog .cm b{color:#3d8bff}#chatLog .cm.me b{color:#e8590c}#chatLog .cs{color:#999;font-size:12px;text-align:center}
+#chatForm{display:flex;gap:6px;padding:8px;border-top:1px solid #eee}#chatForm input{flex:1;min-width:0;font-size:16px}#chatForm button{padding:6px 12px}
+#chatToast{right:12px;bottom:58px;max-width:min(300px,80vw);background:#000c;color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;z-index:8;pointer-events:none;word-break:break-word}#chatToast b{color:#9fd0ff}
 #vRoster{inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:9}#vRoster .panel{width:min(440px,94vw);max-height:82vh;overflow:auto}
 .rr{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}.rr>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.rr button{font-size:12px;padding:5px 8px;box-shadow:none;border-radius:8px}.rr button.bad{background:var(--bad)}.rr button:disabled{opacity:.4}.rh{font-weight:700;color:#5a6390;margin:10px 0 2px;font-size:13px}
 #mCard.card{background:#fff8d6;border-color:#1d2b1f}#mCard.good{border-color:#2fcf7f}#mCard.bad{border-color:#ff4d6d}.popI{font-size:40px;line-height:1}
@@ -145,7 +151,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><select id="sBg"><option value="ceu">🌤️ Céu</option><option value="sunset">🌅 Pôr do sol</option><option value="noite">🌙 Noite</option><option value="img">🖼️ Imagem do PC…</option></select><button id="musBtn" title="Música">🎵</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><button id="camBtn">🎥 Câmera</button><input type="file" id="fBg" accept="image/*" class="hide"></div>
+<div id="viewCtl" class="ui hide"><select id="sBg"><option value="ceu">🌤️ Céu</option><option value="sunset">🌅 Pôr do sol</option><option value="noite">🌙 Noite</option><option value="img">🖼️ Imagem do PC…</option></select><button id="musBtn" title="Música">🎵</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><button id="camBtn">🎥 Câmera</button><input type="file" id="fBg" accept="image/*" class="hide"></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -270,6 +276,9 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
   <div id="bgPromo" class="hide"><div class="panel"><b>Promover o peão para…</b><div class="cols"><button data-p="Q" title="Rainha">♛</button><button data-p="R" title="Torre">♜</button><button data-p="B" title="Bispo">♝</button><button data-p="N" title="Cavalo">♞</button></div><button style="background:#5a6390;width:100%;margin-top:8px">Cancelar</button></div></div>
 </div>
 <div id="mCard" class="ui hide"></div>
+
+<div id="chat" class="ui hide"><div id="chatHead"><b>💬 Chat da mesa</b><button id="chatX" title="Fechar">✕</button></div><div id="chatLog"></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="140" placeholder="Escreva e aperte Enter…"><button type="submit">➤</button></form></div>
+<div id="chatToast" class="ui hide"></div>
 
 <div id="vRoster" class="ui hide"><div class="panel"><b style="font-size:18px">👥 Pessoas na mesa</b><div id="rosterBody"></div><button id="rosterClose" style="width:100%;margin-top:12px;background:#5a6390">Fechar</button></div></div>
 
@@ -719,7 +728,7 @@ $('iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()}
 function enter(){$('vMenu').classList.add('hide');$('roomTag').textContent='Mesa '+roomCode;$('roomTag').classList.remove('hide');$('viewCtl').classList.remove('hide');render()}
 
 // =============== lógica do dono (autoridade) ===============
-const banned=new Set();
+const banned=new Set(),chatLast={};
 // quem chegou com a partida em andamento (assistindo) entra automaticamente na próxima
 function promoteLate(){S.spec=S.spec||[];for(const q of [...S.spec]){if(q.late&&S.players.length<8){S.spec.splice(S.spec.indexOf(q),1);S.players.push({id:q.id,name:q.name,skin:q.skin,lives:3,score:0,alive:true})}}}
 function broadcast(){if(isHost&&net&&S)net.send({t:'state',s:S})}
@@ -732,6 +741,11 @@ function loseLife(p,why){p.lives--;if(p.lives<=0)p.alive=false;fx({k:'life',id:p
 function hostAction(m){
   if(!S||!m)return;
   S.spec=S.spec||[];
+  if(m.t==='chat'){ // chat da mesa (jogadores e espectadores)
+    const who=S.players.find(p=>p.id===m.id)||S.spec.find(p=>p.id===m.id),txt=String(m.text||'').replace(/\s+/g,' ').trim().slice(0,140),now=Date.now();
+    if(!who||!txt||now-(chatLast[m.id]||0)<600)return;chatLast[m.id]=now;
+    S.chat=S.chat||[];S.chatN=(S.chatN||0)+1;S.chat.push({n:S.chatN,id:m.id,name:who.name,t:txt});if(S.chat.length>40)S.chat.shift();
+    changed();return}
   if(m.t==='join'){
     if(banned.has(m.id)){net.send({t:'kicked',to:m.id});return}
     if(!S.players.find(p=>p.id===m.id)&&!S.spec.find(p=>p.id===m.id)){
@@ -815,6 +829,20 @@ $('bStart').onclick=()=>act({t:'start'});
 document.querySelectorAll('.gamePick button').forEach(b=>b.onclick=()=>act({t:'game',g:b.dataset.g}));
 $('bAgain').onclick=()=>act({t:'start'});
 $('bLobby').onclick=()=>act({t:'lobby'});
+// ---- chat da mesa ----
+let chatSeen=0,chatInit=false,chatUnread=0,chatOpen=false;
+function renderChat(){if(!S)return;const c=S.chat||[],last=c.length?c[c.length-1].n:0;
+  if(!chatInit){chatInit=true;chatSeen=last}
+  if(chatOpen){const el=$('chatLog'),near=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+    setH('chatLog',c.length?c.map(x=>`<div class="cm ${x.id===myId?'me':''}"><b>${esc(x.name)}:</b> ${esc(x.t)}</div>`).join(''):'<div class="cs">Ninguém falou nada ainda 👋</div>');
+    if(near||chatSeen!==last)el.scrollTop=el.scrollHeight;chatSeen=last;chatUnread=0}
+  else if(last>chatSeen){const fresh=c.filter(x=>x.n>chatSeen&&x.id!==myId);chatSeen=last;
+    if(fresh.length){chatUnread+=fresh.length;const x=fresh[fresh.length-1];const t=$('chatToast');t.innerHTML=`<b>${esc(x.name)}:</b> ${esc(x.t)}`;t.classList.remove('hide');clearTimeout(renderChat.t);renderChat.t=setTimeout(()=>t.classList.add('hide'),4500);beep(880,.05)}}
+  $('chatBadge').textContent=chatUnread;$('chatBadge').classList.toggle('hide',!chatUnread||chatOpen)}
+function openChat(on){chatOpen=on;$('chat').classList.toggle('hide',!on);if(on){$('chatToast').classList.add('hide');$('chatLog')._h=null;chatUnread=0;renderChat();$('chatLog').scrollTop=1e9;setTimeout(()=>$('chatIn').focus(),30)}else renderChat()}
+$('chatBtn').onclick=()=>openChat(!chatOpen);$('chatX').onclick=()=>openChat(false);
+$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();if(!v)return;act({t:'chat',text:v});$('chatIn').value='';$('chatIn').focus()};
+$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')openChat(false)});
 // ---- gerenciar pessoas (só o dono da mesa) ----
 function renderRoster(){if(!S||$('vRoster').classList.contains('hide'))return;
   const playing=S.phase==='playing',row=(p,spec)=>{const me=p.id===S.host;
@@ -1755,7 +1783,7 @@ function render(){
   syncChars();
   const ph=S.phase,iSpec=(S.spec||[]).some(p=>p.id===myId);
   document.documentElement.dataset.g=S.game;
-  $('roomTag').textContent='Mesa '+roomCode+(iSpec?' · 👀 assistindo':'');$('rosterBtn').classList.toggle('hide',!isHost);renderRoster();
+  $('roomTag').textContent='Mesa '+roomCode+(iSpec?' · 👀 assistindo':'');$('rosterBtn').classList.toggle('hide',!isHost);renderRoster();renderChat();
   if(ph==='playing'&&editing)openSkin(false);
   $('skinBtn').classList.toggle('hide',editing||ph==='playing');
   $('vLobby').classList.toggle('hide',ph!=='lobby'||editing);
@@ -1799,7 +1827,7 @@ function render(){
   $('tLetter').textContent=S.letter?S.letter.toUpperCase():'★';
   const was=$('iWord').disabled;$('iWord').disabled=!mine;$('bSend').disabled=!mine;
   $('iWord').placeholder=mine?(S.letter?S.letter.toUpperCase()+'…':'Qualquer palavra…'):'Espere sua vez…';
-  if(mine&&was)setTimeout(()=>$('iWord').focus(),30);
+  if(mine&&was)setTimeout(()=>{if(document.activeElement!==$('chatIn'))$('iWord').focus()},30);
   $('errs').innerHTML=Array.from({length:S.maxErrs},(_,i)=>`<span class="${i<S.errs?'on':''}">✕</span>`).join('');
 }
 (function timer(){if(S&&S.phase==='playing'&&S.game==='uno'&&S.u){$('uTimer').style.width=Math.max(0,100*(uDeadline-Date.now())/(S.u.secs*1000))+'%'}else if(S&&S.phase==='playing'&&S.game==='words'){const left=Math.max(0,localDeadline-Date.now());$('tBar').style.width=(100*left/S.turnMs)+'%'}requestAnimationFrame(timer)})();
