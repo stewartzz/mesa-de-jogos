@@ -669,7 +669,7 @@ function loop(now){
   if(editing&&chars.get(myId)){const c=chars.get(myId),P=c.obj.position,a=c.angle,d=4.3*far,side=innerWidth>700?1.3:0,tx=Math.sin(a)*side,tz=-Math.cos(a)*side;wantPos=new THREE.Vector3(P.x-Math.cos(a)*d+tx,3.2,P.z-Math.sin(a)*d+tz);wantLook=new THREE.Vector3(P.x+tx,2.3,P.z+tz)}
   if(!wantPos){const a=t*.12;const d=(TABLE_R+8)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,8,Math.sin(a)*d);wantLook=new THREE.Vector3(0,1.6,0)}
   if(camMode==='top'&&S&&S.phase==='playing'&&!MONO&&!BGP){wantPos=new THREE.Vector3(0,(TABLE_R+9)*far,(TABLE_R+5)*far);wantLook=new THREE.Vector3(0,1.4,0)}
-  camPos.lerp(wantPos,1-Math.pow(.04,dt));camLook.lerp(wantLook,1-Math.pow(.04,dt));camera.position.copy(camPos);camera.lookAt(camLook);
+  camPos.lerp(wantPos,1-Math.pow(.04,dt));camLook.lerp(wantLook,1-Math.pow(.04,dt));camera.position.copy(camPos);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*.9)}camera.lookAt(camLook);
   // placa da letra
   letterSign.position.set(0,2.55+Math.sin(t*2)*.12,0);letterSign.visible=!(MONO||UNO||BGP||editing||(S&&S.phase==='playing'&&camMode==='auto'));letterSign.rotation.y=t*.8;
   // personagens
@@ -697,6 +697,8 @@ function loop(now){
       if(u.fxType==='err'){u.head.rotation.y=Math.sin(k*40)*.4}
       if(u.fxType==='roll'){u.arms[1].rotation.x=-2.4+Math.sin(k*30)*.5}
       if(u.fxType==='life'){u.body.rotation.z=Math.sin(k*30)*.15}
+      if(u.fxType==='mad'){const e=3.4-k,P=.55,n=Math.floor(e/P),q=(e%P)/P;if(q<.72){const r=q/.72;u.arms[0].rotation.x=u.arms[1].rotation.x=-1-r*r*1.8;u.head.rotation.x=-.15}else{const r=Math.min(1,(q-.72)/.12);u.arms[0].rotation.x=u.arms[1].rotation.x=-2.8+r*1.95;u.body.position.y-=r*.12;u.head.rotation.x=.3*r;if(r>=1&&u.slamN!==n&&n<6){u.slamN=n;slamFx(c.obj)}}u.head.rotation.y=Math.sin(e*30)*.12;u.body.rotation.z=Math.sin(e*14)*.05}
+      if(u.fxType==='cry'){const e=3.4-k;u.arms[0].rotation.x=-2.25+Math.sin(e*18)*.07;u.arms[1].rotation.x=-2.25+Math.sin(e*18+1)*.07;u.head.rotation.x=.45;u.head.rotation.y=Math.sin(e*3)*.15;u.body.position.y+=Math.abs(Math.sin(e*11))*.05;u.body.rotation.z=Math.sin(e*2.5)*.05;u.tearT=(u.tearT||0)-dt;if(u.tearT<=0&&e<3.1){u.tearT=lowQ?.28:.13;spawnTear(u.head,-1);spawnTear(u.head,1)}}
     } else u.body.rotation.z*=.9;
     const dead=p&&S.phase==='playing'&&!p.alive&&S.game!=='uno';
     u.dead+=((dead?1:0)-u.dead)*.06;
@@ -706,14 +708,28 @@ function loop(now){
     const l=labels.get(id);if(l){if(S&&S.game==='uno'&&S.u&&S.u.hands[id])l.hp.textContent='🃏 '+S.u.hands[id].length+(S.u.hands[id].length===1?' UNO!':'');if(S&&S.game==='mono'&&S.m)l.hp.textContent=p&&p.alive?money(S.m.cash[id])+(S.m.jail[id]?' 🔒':''):'💀 faliu';const v=c.obj.position.clone();v.y=3.55;v.project(camera);
       const vis=v.z<1;l.el.style.opacity=vis?(typing||!curId?1:.85):0;l.el.style.left=((v.x+1)/2*innerWidth)+'px';l.el.style.top=((1-v.y)/2*innerHeight)+'px';const speaking=l.cb.classList.contains('on');l.el.style.zIndex=typing||speaking?3:1;if(speaking&&vis)fitBubble(l)}
   }
-  animMono(dt,t);animUno(dt,t);animBG(dt,t);
+  animTears(dt);  animMono(dt,t);animUno(dt,t);animBG(dt,t);
   renderer.render(scene,camera);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 $('loading').remove();
 
-function charFx(id,type){const c=chars.get(id);if(c){c.obj.userData.fx=type==='win'?3.4:type==='ok'?.6:.7;c.obj.userData.fxType=type}}
+function charFx(id,type){const c=chars.get(id);if(c){c.obj.userData.slamN=-1;c.obj.userData.fx=type==='win'||type==='mad'||type==='cry'?3.4:type==='ok'?.6:.7;c.obj.userData.fxType=type}}
+// derrotados: uns choram, outros ficam putos e socam a mesa
+let shake=0;const tears=[],tearGeo=new THREE.SphereGeometry(.05,6,5),tearMat=new THREE.MeshBasicMaterial({color:'#6ec6ff'});
+function thud(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3);
+  const len=AC.sampleRate*.09|0,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g2=AC.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=900;g2.gain.value=.6;s.connect(f).connect(g2).connect(AC.destination);s.start(t)}catch(e){}}
+function sob(){[[440,0],[392,.22],[349,.44],[330,.7]].forEach(([f,w])=>beep(f,.24,'triangle',.05,w))}
+function slamFx(obj){thud();shake=Math.max(shake,.16)}
+function spawnTear(head,side){const p=head.localToWorld(new THREE.Vector3(side*.16,.36,.38)),m=new THREE.Mesh(tearGeo,tearMat);m.position.copy(p);scene.add(m);
+  const out=head.localToWorld(new THREE.Vector3(side*.6,.36,.9)).sub(p).multiplyScalar(.9);tears.push({m,v:new THREE.Vector3(out.x,.6+Math.random()*.4,out.z),life:.9})}
+function animTears(dt){for(let i=tears.length-1;i>=0;i--){const x=tears[i];x.life-=dt;x.v.y-=7*dt;x.m.position.addScaledVector(x.v,dt);if(x.life<=0){scene.remove(x.m);tears.splice(i,1)}}}
+function loseFx(){const ids=(isBG(S.game)&&S.b?S.b.seats:S.players.map(p=>p.id)).filter(id=>id&&id!==S.winner);let cried=false;
+  ids.forEach((id,i)=>{let h=S.round*7;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;const mad=((h>>>0)%2)===0;
+    charFx(id,mad?'mad':'cry');floatText(id,mad?'😡💢':'😭','#fff');if(!mad&&!cried){cried=true;sob()}})}
 // mantém o balão de chat dentro da tela (desvia pros lados e vira pra baixo se faltar espaço em cima)
 function fitBubble(l){const r=l.el.getBoundingClientRect(),w=l.cb.offsetWidth,h=l.cb.offsetHeight+16,cx=r.left+r.width/2,half=w/2;
   l.cb.classList.toggle('below',r.top-h<6&&r.bottom+h<innerHeight);
@@ -1895,7 +1911,7 @@ function render(){
   // fim de jogo: primeiro mostra a jogada final + comemoração do vencedor, só depois a tela de vitória
   const okey=ph==='over'?S.round+':'+(S.b?S.b.id:''):'';
   if(ph!=='over')overKey='';
-  else if(overKey!==okey){overKey=okey;const live=lastPh==='playing';overAt=live?Date.now()+3400:0;if(live&&S.winner){charFx(S.winner,'win');if(S.winner===myId)sfx.win()}}
+  else if(overKey!==okey){overKey=okey;const live=lastPh==='playing';overAt=live?Date.now()+3400:0;if(live&&S.winner){charFx(S.winner,'win');if(S.winner===myId)sfx.win();loseFx()}}
   lastPh=ph;
   const delaying=ph==='over'&&Date.now()<overAt;clearTimeout(render.t);if(delaying)render.t=setTimeout(render,overAt-Date.now()+30);
   if(ph==='over'&&!delaying&&overAt&&confKey!==okey){confKey=okey;if(S.winner)confetti()}
