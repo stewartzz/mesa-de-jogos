@@ -368,8 +368,36 @@ async function openNet(code,host){
     r.on('msg',d=>{const m=(d&&d.t===undefined&&d.data!==undefined)?d.data:d;hs.forEach(h=>h(m))});
     return{send:m=>{try{r.emit('msg',m)}catch(e){}},onMsg:h=>hs.push(h)};
   }
-  return openPeer(code,host);
+  if(host){
+    // o dono abre as duas portas: conexão direta (PeerJS) e o servidor de reserva (MQTT)
+    const [p,r]=await Promise.allSettled([openPeer(code,true),openRelay(code,true)]);
+    if(p.status==='rejected'&&/em uso/.test(p.reason.message))throw p.reason;
+    const nets=[p,r].filter(x=>x.status==='fulfilled').map(x=>x.value);
+    if(!nets.length)throw p.reason||r.reason;
+    const hs=[];nets.forEach(n=>n.onMsg(m=>hs.forEach(h=>h(m))));
+    return{send:m=>nets.forEach(n=>n.send(m)),onMsg:h=>hs.push(h)};
+  }
+  // quem entra tenta direto primeiro; se a rede bloquear (Wi-Fi com isolamento, roteador sem hairpin…), vai pelo servidor
+  try{return await openPeer(code,false)}
+  catch(e){$('mMenu').textContent='Conexão direta bloqueada pela rede — entrando pelo servidor…';return openRelay(code,false)}
 }
+// ---- reserva: troca mensagens por um servidor MQTT público (WebSocket), funciona em qualquer rede ----
+const MQ_URLS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+function loadMqttLib(){const srcs=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
+  return new Promise((res,rej)=>{if(window.mqtt)return res();const go=i=>{if(i>=srcs.length)return rej(new Error('Não deu pra carregar a conexão'));const s=document.createElement('script');s.src=srcs[i];s.onload=res;s.onerror=()=>go(i+1);document.head.appendChild(s)};go(0)})}
+async function openRelay(code,host){await loadMqttLib();
+  const base='mesadejogos-stz/v1/'+code,inT=base+(host?'/h':'/c'),outT=base+(host?'/c':'/h'),hs=[];
+  const conn=url=>new Promise(res=>{const cl=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:3000,clean:true});const to=setTimeout(()=>{cl.end(true);res(null)},7000);
+    cl.once('connect',()=>{clearTimeout(to);res(cl)});cl.once('error',()=>{clearTimeout(to);cl.end(true);res(null)})});
+  const wire=c=>{c._act=0;c.subscribe(inT);c.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}c._act=Date.now();hs.forEach(h=>h(m))});return c};
+  const pub=(c,m)=>{try{c.publish(outT,JSON.stringify(m))}catch(e){}};
+  if(host){ // o dono escuta em todos os servidores (quem entra pode ter caído em qualquer um)
+    const cs=(await Promise.all(MQ_URLS.map(conn))).filter(Boolean).map(wire);
+    if(!cs.length)throw new Error('Servidor de reserva indisponível');
+    // só publica num servidor quando tem alguém usando ele (economiza banda)
+    return{kind:'relay',send:m=>cs.forEach(c=>{if(Date.now()-c._act<180000)pub(c,m)}),onMsg:h=>hs.push(h)}}
+  for(const url of MQ_URLS){const c=await conn(url);if(!c)continue;wire(c);return{kind:'relay',send:m=>pub(c,m),onMsg:h=>hs.push(h)}}
+  throw new Error('Não consegui conectar à mesa (nem direto, nem pelo servidor). Confere a internet.')}
 function loadPeerLib(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('Não deu pra carregar a conexão'));document.head.appendChild(s)})}
 async function openPeer(code,host){
   if(typeof RTCPeerConnection==='undefined')throw new Error('Este navegador não permite conexão entre jogadores aqui.');
@@ -377,8 +405,9 @@ async function openPeer(code,host){
   const hid='conecte-palavras-br-'+code, hs=[], conns=[], emit=m=>hs.forEach(h=>h(m));
   return new Promise((res,rej)=>{
     const peer=host?new Peer(hid):new Peer();
-    const to=setTimeout(()=>rej(new Error('Tempo esgotado ao conectar')),12000);
-    peer.on('error',e=>{clearTimeout(to);rej(new Error(e.type==='unavailable-id'?'Código em uso, tente de novo':e.type==='peer-unavailable'?'Mesa não encontrada':'Erro de conexão: '+e.type))});
+    const fail=e=>{clearTimeout(to);if(!host)try{peer.destroy()}catch(x){}rej(e)};
+    const to=setTimeout(()=>fail(new Error('Tempo esgotado ao conectar')),host?12000:9000);
+    peer.on('error',e=>{fail(new Error(e.type==='unavailable-id'?'Código em uso, tente de novo':e.type==='peer-unavailable'?'Mesa não encontrada':'Erro de conexão: '+e.type))});
     peer.on('open',()=>{
       if(host){clearTimeout(to);
         peer.on('connection',c=>{conns.push(c);c.on('data',m=>{if(m&&m.id&&m.t!=='state')c._pid=m.id;emit(m)});

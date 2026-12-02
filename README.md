@@ -29,7 +29,7 @@ Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do t
 
 2. Crie uma sala e compartilhe o código com os amigos, ou entre numa sala com o código de alguém.
 
-A conexão é peer-to-peer (PeerJS), então não há backend para manter.
+A conexão é peer-to-peer (PeerJS), então não há backend para manter. Se a rede bloquear a conexão direta (Wi-Fi com isolamento entre aparelhos, roteador sem hairpin NAT, rede corporativa), o jogo passa sozinho a trocar as mensagens por um servidor MQTT público (HiveMQ, EMQX ou Mosquitto).
 
 ## Tecnologias
 
