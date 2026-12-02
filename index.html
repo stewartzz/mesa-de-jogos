@@ -106,7 +106,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #uLog{left:10px;bottom:250px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45}
 #uBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(900px,98vw);background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
 #uBar .timer{width:100%;height:7px}#uBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#uBtns button{font-size:15px;padding:9px 14px}#uBtns .bad{background:var(--bad)}#uBtns .ghost{background:#5a6390}#uBtns .small{font-size:12px;padding:7px 9px}
-.unoB{background:#e53935;animation:pulse .5s infinite;position:relative;overflow:hidden;font-size:22px!important;padding:12px 30px!important}#uno>#uUnoB{z-index:9;box-shadow:0 6px 24px #000a}.unoT{position:absolute;left:0;bottom:0;height:5px;background:#fff;animation:unoT 1.5s linear forwards}@keyframes unoT{from{width:100%}to{width:0}}@keyframes pulse{50%{transform:scale(1.08)}}
+.unoB{background:#e53935;animation:pulse .5s infinite;position:relative;overflow:hidden;font-size:22px!important;padding:12px 30px!important}#uUnoB{position:fixed!important;z-index:60;box-shadow:0 6px 24px #000a}.unoT{position:absolute;left:0;bottom:0;height:5px;background:#fff;animation:unoT 1.5s linear forwards}@keyframes unoT{from{width:100%}to{width:0}}@keyframes pulse{50%{transform:scale(1.08)}}
 #uHand{display:flex;gap:0;overflow-x:auto;max-width:100%;padding:10px 6px 4px;min-height:110px}
 .uc{width:72px;flex:0 0 auto;margin-right:-14px;border-radius:9px;box-shadow:0 3px 8px #0005;transition:transform .12s;cursor:pointer}
 .uc.ok:hover{transform:translateY(-14px)}.uc.ok{outline:3px solid #2fcf7f}.uc.no{filter:brightness(.55);cursor:not-allowed}
@@ -276,10 +276,10 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
   <div id="uPlayers"></div>
   <div id="uTop"></div>
   <div id="uLog"></div>
-  <button id="uUnoB" class="unoB big hide" data-a="uno"></button>
   <div id="uBar"><div id="uInfo"></div><div class="timer"><i id="uTimer"></i></div><div id="uBtns"></div><div id="uHand"></div></div>
   <div id="uColor" class="hide"><div class="panel"><b>Escolha a cor</b><div class="cols"><button data-c="r" style="background:#e53935">Vermelho</button><button data-c="g" style="background:#43a047">Verde</button><button data-c="b" style="background:#1e88e5">Azul</button><button data-c="y" style="background:#fbc02d">Amarelo</button></div><button style="background:#5a6390;width:100%;margin-top:8px">Cancelar</button></div></div>
 </div>
+<button id="uUnoB" class="unoB big hide" data-a="uno"></button>
 <div id="bg" class="ui hide">
   <div id="bgPlayers"></div>
   <div id="bgLog"></div>
@@ -1887,7 +1887,7 @@ function render(){
   $('bg').classList.toggle('hide',ph!=='playing'||!isB);
   if(bgG)bgG.visible=isB&&ph!=='lobby';
   $('hud').classList.toggle('hide',ph!=='playing'||S.game!=='words');
-  $('uno').classList.toggle('hide',ph!=='playing'||!isUno);
+  $('uno').classList.toggle('hide',ph!=='playing'||!isUno);if(ph!=='playing'||!isUno){$('uUnoB').classList.add('hide');$('uUnoB').dataset.seq=''}
   if(unoG)unoG.visible=isUno&&ph!=='lobby';
   $('mono').classList.toggle('hide',ph!=='playing'||!isMono);
   $('chain').classList.toggle('hide',ph==='lobby'||S.game!=='words');
