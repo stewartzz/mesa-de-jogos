@@ -174,7 +174,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="endBtn" class="hide" style="background:#5a6390;width:100%">🏁 Encerrar jogo</button><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
+<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" for="potatoChk" style="cursor:pointer" title="Pra PC fraco: resolução menor, sem sombras, sem árvores e 30 fps">🥔 Modo batata<input type="checkbox" id="potatoChk"></label><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="endBtn" class="hide" style="background:#5a6390;width:100%">🏁 Encerrar jogo</button><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -463,7 +463,8 @@ function fixSkin(s){const d=randSkin();s=Object.assign(d,s||{});return s}
 
 // =============== cena 3D ===============
 const canvas=$('scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+let potato=localStorage.getItem('potato')==='1';
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!potato,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -482,17 +483,18 @@ const stoneTex=canvasTex(128,128,g=>{g.fillStyle='#a7aab5';g.fillRect(0,0,128,12
 stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;stoneTex.repeat.set(5,5);
 const plat=new THREE.Mesh(new THREE.CylinderGeometry(8,8.3,.2,40),new THREE.MeshLambertMaterial({map:stoneTex}));plat.position.y=.1;plat.receiveShadow=true;scene.add(plat);
 // árvores e cerca
+const scenery=new THREE.Group();scene.add(scenery);
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2+Math.random()*.3,r=16+Math.random()*10;const t=new THREE.Group();
   t.add(at(box(.8,3,.8,lam('#7a4a26')),0,1.5,0));
   const leaf=box(3,2.6,3,lam(pick(['#2f9e44','#37b24d','#2b8a3e'])));leaf.position.y=4;t.add(leaf);
   const leaf2=box(2,1.6,2,leaf.material);leaf2.position.y=5.8;t.add(leaf2);
-  t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);t.rotation.y=Math.random()*3;scene.add(t)}
+  t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);t.rotation.y=Math.random()*3;scenery.add(t)}
 const fenceM=lam('#8b5a2b');
 for(let i=0;i<28;i++){const a=i/28*Math.PI*2;if(i%7===0)continue;const r=11;const f=new THREE.Group();
   f.add(at(box(.25,1.4,.25,fenceM),-1.1,.7,0));
   f.add(at(box(2.5,.2,.12,fenceM),0,1.1,0));
   f.add(at(box(2.5,.2,.12,fenceM),0,.6,0));
-  f.position.set(Math.cos(a)*r,0,Math.sin(a)*r);f.rotation.y=-a+Math.PI/2;scene.add(f)}
+  f.position.set(Math.cos(a)*r,0,Math.sin(a)*r);f.rotation.y=-a+Math.PI/2;scenery.add(f)}
 // mesa
 const woodTex=canvasTex(64,64,g=>{g.fillStyle='#9c6b3c';g.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){g.fillStyle='#8a5c31';g.fillRect(0,i,64,2)}});
 const woodM=new THREE.MeshLambertMaterial({map:woodTex});
@@ -665,12 +667,20 @@ addEventListener('resize',resize);resize();
 
 // modo leve: PCs fracos ficam sem sombras e com resolução menor (ativa sozinho se o jogo estiver lento)
 let lowQ=false,perfN=0,perfSum=0,perfWin=0;
-function goLowQ(silent){if(lowQ)return;lowQ=true;
-  renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;sun.castShadow=false;
-  scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})});resize();
-  if(!silent)hint('⚡ Seu PC está lento: ativei o modo leve (sem sombras)')}
+// gráficos: normal → leve (automático: sem sombras) → batata (escolhido no menu: resolução baixa, sem sombras, sem cenário, 30 fps)
+function applyQuality(){const sh=!lowQ&&!potato;
+  renderer.setPixelRatio(potato?.6:lowQ?1:Math.min(devicePixelRatio,2));
+  if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;sun.castShadow=sh;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})})}
+  scenery.visible=!potato;scene.fog=potato?null:fogN;resize()}
+const fogN=scene.fog;
+function goLowQ(silent){if(lowQ)return;lowQ=true;applyQuality();
+  if(!silent&&!potato)hint('⚡ Seu PC está lento: ativei o modo leve (sem sombras). Se ainda travar, ligue o 🥔 Modo batata no ⚙️')}
+$('potatoChk').checked=potato;$('potatoChk').onchange=()=>{potato=$('potatoChk').checked;localStorage.setItem('potato',potato?'1':'0');applyQuality();
+  hint(potato?'🥔 Modo batata ligado: gráficos no mínimo':'✨ Gráficos normais de volta')};
+if(potato)applyQuality();
 let last=performance.now();
 function loop(now){
+  if(potato&&now-last<30){requestAnimationFrame(loop);return}
   const raw=(now-last)/1000;
   if(!lowQ&&!document.hidden&&raw<1){perfSum+=raw;if(++perfN>=90){if(perfWin++>0&&perfSum/perfN>.045)goLowQ();perfN=0;perfSum=0}}
   const dt=Math.min(.05,raw);last=now;const t=now/1000;
@@ -1343,7 +1353,7 @@ function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);animTurnR
 const DEN=[1000,5000,10000,50000,100000,500000],DENC={1000:'#eef1f4',5000:'#ffc2d6',10000:'#b9f0c2',50000:'#a5d8ff',100000:'#ffe066',500000:'#ffb38a'};
 const DEN_START={1000:8,5000:10,10000:10,50000:0,100000:8,500000:2},START_SUM=1958000,MY=1.895,BANK_POS=new THREE.Vector3(0,BOARD_Y+.15,0);
 let wal={},walHide={},walRound=-1,mFly=[];const mTab=new Map(),billMats={},deedMats={},cntTex={};
-const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.44,.008,.58);
+const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.58,.008,.77);
 const denLbl=d=>d>=1000?d/1000+' MIL':d;
 function billMat(d){if(billMats[d])return billMats[d];
   const t=canvasTex(128,64,g=>{g.fillStyle=DENC[d];g.fillRect(0,0,128,64);g.strokeStyle='#0005';g.lineWidth=3;g.strokeRect(5,5,118,54);
@@ -1353,7 +1363,7 @@ function billMat(d){if(billMats[d])return billMats[d];
   return billMats[d]=[side,side,top,side,side,side]}
 function deedMat(key){if(deedMats[key])return deedMats[key];
   const [i,mort]=String(key).split(':'),hc=i==='hc';
-  const t=canvasTex(96,128,g=>{g.textAlign='center';g.textBaseline='middle';
+  const t=canvasTex(192,256,g=>{g.scale(2,2);g.textAlign='center';g.textBaseline='middle';
     if(hc){g.fillStyle='#ffe066';g.fillRect(0,0,96,128);g.strokeStyle='#8a6d00';g.lineWidth=4;g.strokeRect(4,4,88,120);g.fillStyle='#1d2b1f';g.font='36px sans-serif';g.fillText('⚖️',48,42);g.font='bold 15px Fredoka, sans-serif';g.fillText('HABEAS',48,82);g.fillText('CORPUS',48,100);return}
     const s=SQ[+i];g.fillStyle='#fff';g.fillRect(0,0,96,128);g.fillStyle=s.t==='prop'?GRP[s.g]:'#24402a';g.fillRect(6,6,84,30);
     g.fillStyle='#fff';g.font=s.t==='co'?'22px sans-serif':'bold 12px sans-serif';g.fillText(s.t==='co'?s.ic:'TÍTULO',48,22);
@@ -1393,8 +1403,8 @@ function updateTable(){const M=S.m;syncWallets();
     // cartas: propriedades (hipotecadas viradas) + Habeas Corpus
     const own=BUYABLE.filter(i=>M.own[i]&&M.own[i].o===p.id),keys=[...own.map(i=>i+':'+(M.own[i].mort?1:'')),...Array(M.jcard[p.id]||0).fill('hc')],sig=keys.join();
     if(sig!==T.cardSig){T.cardSig=sig;while(T.cards.children.length)T.cards.remove(T.cards.children[0]);
-      const PR=7;keys.forEach((k,j)=>{const r=Math.floor(j/PR),c=j%PR,n=Math.min(PR,keys.length-r*PR),m=new THREE.Mesh(cardGeo,deedMat(k));
-        m.position.set((c-(n-1)/2)*.49,.004+c*.002,-.45-r*.66);m.rotation.y=(Math.random()-.5)*.08;m.castShadow=true;m.userData.k=k.split(':')[0];T.cards.add(m)})}}}
+      const PR=Math.max(6,Math.ceil(keys.length/2)),cs=Math.min(.63,4.4/PR);keys.forEach((k,j)=>{const r=Math.floor(j/PR),c=j%PR,n=Math.min(PR,keys.length-r*PR),m=new THREE.Mesh(cardGeo,deedMat(k));
+        m.position.set((c-(n-1)/2)*cs,.004+c*.002,-.55-r*.86);m.rotation.y=(Math.random()-.5)*.08;m.castShadow=true;m.userData.k=k.split(':')[0];T.cards.add(m)})}}}
 // notas voando de um jogador pro outro (ou do/para o Banco, no meio do tabuleiro)
 function flyBills(fromId,toId,amt){const parts=decomp(amt);if(!parts.length)return;
   if(toId&&walHide[toId])parts.forEach(d=>walHide[toId][d]=(walHide[toId][d]||0)+1);
