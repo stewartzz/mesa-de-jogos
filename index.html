@@ -171,7 +171,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
+<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -642,6 +642,8 @@ function floatText(id,text,color){
 // câmera
 let camMode='auto';const camPos=new THREE.Vector3(0,10,12),camLook=new THREE.Vector3(0,1.6,0);
 $('camSel').onchange=()=>{camMode=$('camSel').value};
+// Banco: a câmera vai pra perto da SUA peça enquanto ela anda e fica 2s mostrando onde caiu (opcional)
+let followTok=localStorage.getItem('followTok')!=='0';$('followChk').checked=followTok;$('followChk').onchange=()=>{followTok=$('followChk').checked;localStorage.setItem('followTok',followTok?'1':'0')};
 $('menuBtn').onclick=e=>{e.stopPropagation();$('menuPop').classList.toggle('hide')};
 $('menuPop').onclick=e=>e.stopPropagation();
 $('leaveBtn').onclick=()=>{if(!confirm(isHost?'Você é o dono: sair encerra a mesa para todo mundo. Sair mesmo?':'Sair da sala?'))return;leaveRoom();setTimeout(()=>location.reload(),120)};
@@ -674,8 +676,11 @@ function loop(now){
   if(UNO&&S.phase==='playing'){const c=chars.get(myId)||chars.get(S.players[0].id);const a=c?c.angle:0;const d=(TABLE_R+3.4)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,7.2*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.9,1.6,Math.sin(a)*.9)}
   else
   if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+2.2)*far;
-    const meC=chars.get(myId);
-    if(camMode==='fp'&&meC){const b=meC.angle,r=TABLE_R+1.8;wantPos=new THREE.Vector3(Math.cos(b)*r,BOARD_Y+4*far,Math.sin(b)*r);wantLook=new THREE.Vector3(Math.cos(b)*3.3,BOARD_Y,Math.sin(b)*3.3)}
+    const meC=chars.get(myId),myTk=tokens.get(myId);
+    const follow=followTok&&myTk&&myTk.mesh.visible&&(myTk.path.length||performance.now()-(myTk.landT||-1e9)<2000);
+    if(follow){const p=myTk.mesh.position,o=new THREE.Vector3(p.x,0,p.z);if(o.lengthSq()<.01)o.set(0,0,1);o.normalize();
+      wantPos=new THREE.Vector3(p.x+o.x*2.3,p.y+2.6,p.z+o.z*2.3);wantLook=new THREE.Vector3(p.x-o.x*.5,p.y,p.z-o.z*.5)}
+    else     if(camMode==='fp'&&meC){const b=meC.angle,r=TABLE_R+1.8;wantPos=new THREE.Vector3(Math.cos(b)*r,BOARD_Y+4*far,Math.sin(b)*r);wantLook=new THREE.Vector3(Math.cos(b)*3.3,BOARD_Y,Math.sin(b)*3.3)}
     else if(camMode==='top'){wantPos=new THREE.Vector3(0,16*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,10.5*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*1.9,1.9,Math.sin(a)*1.9)}}
   else if(BGP&&S.phase!=='lobby'){const a=bgCamAngle(),nv=S.game==='naval',d=(TABLE_R+(nv?3.2:3))*far;wantPos=new THREE.Vector3(Math.cos(a)*d,(nv?11.4:10.2)*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.8,1.9,Math.sin(a)*.8)}
   else if(S&&S.phase==='playing'&&camMode==='auto'){const cur=S.players[S.turn];const c=cur&&chars.get(cur.id);
@@ -685,7 +690,7 @@ function loop(now){
   if(camMode==='top'&&S&&S.phase==='playing'&&!MONO&&!BGP){wantPos=new THREE.Vector3(0,(TABLE_R+9)*far,(TABLE_R+5)*far);wantLook=new THREE.Vector3(0,1.4,0)}
   camPos.lerp(wantPos,1-Math.pow(.04,dt));camLook.lerp(wantLook,1-Math.pow(.04,dt));camera.position.copy(camPos);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*.9)}camera.lookAt(camLook);
   {const fpOn=MONO&&camMode==='fp'&&S.phase==='playing',mc=chars.get(myId);if(mc){if(fpOn){mc.obj.visible=false;mc.fpHid=1}else if(mc.fpHid){mc.obj.visible=true;mc.fpHid=0}}}
-  $('camFP').hidden=!MONO;if(!MONO&&camMode==='fp'){camMode='auto';$('camSel').value='auto'}
+  $('camFP').hidden=!MONO;$('followRow').style.display=MONO?'':'none';if(!MONO&&camMode==='fp'){camMode='auto';$('camSel').value='auto'}
   // placa da letra
   letterSign.position.set(0,2.55+Math.sin(t*2)*.12,0);letterSign.visible=!(MONO||UNO||BGP||editing||(S&&S.phase==='playing'&&camMode==='auto'));letterSign.rotation.y=t*.8;
   // personagens
@@ -1314,7 +1319,7 @@ function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);
   for(const [id,tk] of tokens){if(!tk.path.length){continue}
     tk.hop=(tk.hop||0)+dt/.19;const nx=tk.path[0],from=tokenSpot(tk.sq,tk.k),to=tokenSpot(nx,tk.k),h=Math.min(1,tk.hop);
     tk.mesh.position.lerpVectors(from,to,h);tk.mesh.position.y+=Math.sin(h*Math.PI)*.25;
-    if(tk.hop>=1){tk.hop=0;tk.sq=nx;tk.path.shift();sfx.step()}}}
+    if(tk.hop>=1){tk.hop=0;tk.sq=nx;tk.path.shift();sfx.step();if(!tk.path.length)tk.landT=performance.now()}}}
 
 // ---------- dinheiro (notas) e cartas de cada jogador na mesa ----------
 const DEN=[1000,5000,10000,50000,100000,500000],DENC={1000:'#eef1f4',5000:'#ffc2d6',10000:'#b9f0c2',50000:'#a5d8ff',100000:'#ffe066',500000:'#ffb38a'};
