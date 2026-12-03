@@ -195,7 +195,8 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
       🎲 Jogue os dados e ande pelo tabuleiro. A vez passa sozinha 3 segundos depois da jogada.<br>
       🏠 Só compra o lugar onde parou. Casas: construa em qualquer propriedade sua por onde passou (ou onde parou) — uma opção por jogada.<br>
       🧾 Aluguel e imposto: aparece o botão Pagar pra todo mundo ver. Sem dinheiro? Hipoteque, venda casas ou negocie. Parou no de alguém? Paga aluguel obrigatório. O 🏦 Banco cobra/paga sozinho.<br>
-      🏭 Empresas cobram o valor dos dados × o multiplicador delas.<br>
+      💵 Edição de valores altos: cada um começa com 8 notas de R$ 1.000, 10 de R$ 5.000, 10 de R$ 10.000, 8 de R$ 100.000 e 2 de R$ 500.000 (R$ 1.958.000). O dinheiro e as cartas de cada um ficam na mesa.<br>
+      🏭 Companhias cobram o valor dos dados × o multiplicador: Ferroviária, Viação, Táxi Aéreo e Aviação × R$ 50.000; Navegação e Táxi × R$ 40.000.<br>
       🔒 Preso não recebe aluguel e só sai tirando dados iguais (3 tentativas) ou com Habeas Corpus.<br>
       🏘️ Com o grupo de cor completo você constrói casas (até 4) e depois hotel, sempre de forma equilibrada.<br>
       💳 Sem dinheiro? Venda construções, hipoteque ou negocie. Sem saída = falência.<br>
@@ -239,7 +240,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
         <div><label>Tempo por vez</label><select id="sUnoTime"><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option></select></div>
       </div>
       <div id="cfgMono" class="row hide" style="margin-bottom:10px">
-        <div><label>Dinheiro inicial</label><select id="sMoney"><option value="1500" selected>R$ 1.500</option><option value="2000">R$ 2.000</option><option value="2500">R$ 2.500</option></select></div>
+        <div><label>Dinheiro inicial</label><select id="sMoney"><option value="1958000" selected>R$ 1.958.000 (padrão)</option><option value="2958000">R$ 2.958.000 (+2 notas de 500 mil)</option></select></div>
 
       </div>
       <div id="cfgWords" class="row" style="margin-bottom:10px;flex-wrap:wrap">
@@ -591,7 +592,7 @@ function makeChar(sk){
 const chars=new Map(); // id -> {obj,angle,skinKey}
 function syncChars(){
   if(!S)return;
-  const ps=S.players,n=ps.length; if(S.game==='mono'){TABLE_R=5.5;tableTop.scale.set(5.5,1,5.5);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else if(isBG(S.game)){TABLE_R=S.game==='naval'?4.7:3.8;tableTop.scale.set(TABLE_R,1,TABLE_R);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else setTable(S.game==='uno'?Math.max(n,5):Math.max(n,2));
+  const ps=S.players,n=ps.length; if(S.game==='mono'){TABLE_R=6.6;tableTop.scale.set(6.6,1,6.6);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else if(isBG(S.game)){TABLE_R=S.game==='naval'?4.7:3.8;tableTop.scale.set(TABLE_R,1,TABLE_R);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else setTable(S.game==='uno'?Math.max(n,5):Math.max(n,2));
   const ids=new Set(ps.map(p=>p.id));
   for(const [id,c] of chars) if(!ids.has(id)){scene.remove(c.obj);chars.delete(id)}
   ps.forEach((p,i)=>{
@@ -665,8 +666,8 @@ function loop(now){
   const MONO=S&&S.game==='mono',UNO=S&&S.game==='uno',BGP=!!(S&&isBG(S.game)&&S.b);
   if(UNO&&S.phase==='playing'){const c=chars.get(myId)||chars.get(S.players[0].id);const a=c?c.angle:0;const d=(TABLE_R+3.4)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,7.2*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.9,1.6,Math.sin(a)*.9)}
   else
-  if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+3.2)*far;
-    if(camMode==='top'){wantPos=new THREE.Vector3(0,13.5*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,10.5*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*1.3,1.9,Math.sin(a)*1.3)}}
+  if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+3.6)*far;
+    if(camMode==='top'){wantPos=new THREE.Vector3(0,16*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,12*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*2.6,1.9,Math.sin(a)*2.6)}}
   else if(BGP&&S.phase!=='lobby'){const a=bgCamAngle(),nv=S.game==='naval',d=(TABLE_R+(nv?3.2:3))*far;wantPos=new THREE.Vector3(Math.cos(a)*d,(nv?11.4:10.2)*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.8,1.9,Math.sin(a)*.8)}
   else if(S&&S.phase==='playing'&&camMode==='auto'){const cur=S.players[S.turn];const c=cur&&chars.get(cur.id);
     if(c){const P=c.obj.position,a=c.angle,d=4.2*far;wantPos=new THREE.Vector3(P.x-Math.cos(a)*d,3.7,P.z-Math.sin(a)*d);wantLook=new THREE.Vector3(P.x,2.05,P.z)}}
@@ -991,24 +992,25 @@ function playFx(m){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'-':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR');
 const GRP={brown:'#8b4513',lblue:'#5bc0eb',pink:'#d63384',orange:'#fd7e14',red:'#e03131',yellow:'#fcc419',green:'#2f9e44',dblue:'#1c4fd6'};
-const HC={brown:50,lblue:50,pink:100,orange:100,red:150,yellow:150,green:200,dblue:200};
+const K=1000,GO_PAY=200*K; // edição de valores altos (tudo em milhares)
+const HC={brown:50*K,lblue:50*K,pink:100*K,orange:100*K,red:150*K,yellow:150*K,green:200*K,dblue:200*K};
 const BRD=[
  ['go','Início'],
  ['prop','Vila Rica',60,'brown',[2,10,30,90,160,250]],
  ['card','Sorte ou Revés'],
  ['prop','Morro Azul',60,'brown',[4,20,60,180,320,450]],
  ['tax','Imposto de Renda',200],
- ['co','Cia. Ferroviária',200,16,'🚆'],
+ ['co','Cia. Ferroviária',200,50*K,'🚆'],
  ['prop','Praia Mansa',100,'lblue',[6,30,90,270,400,550]],
  ['card','Sorte ou Revés'],
  ['prop','Lagoa Clara',100,'lblue',[6,30,90,270,400,550]],
  ['prop','Jardim Botânico',120,'lblue',[8,40,100,300,450,600]],
  ['jail','Prisão'],
  ['prop','Av. das Flores',140,'pink',[10,50,150,450,625,750]],
- ['co','Cia. de Energia',150,12,'⚡'],
+ ['co','Cia. de Navegação',150,40*K,'🚢'],
  ['prop','Rua dos Ipês',140,'pink',[10,50,150,450,625,750]],
  ['prop','Praça da Matriz',160,'pink',[12,60,180,500,700,900]],
- ['co','Emissora de TV',200,16,'📺'],
+ ['co','Cia. de Viação',200,50*K,'🚌'],
  ['prop','Boa Viagem',180,'orange',[14,70,200,550,750,950]],
  ['card','Sorte ou Revés'],
  ['prop','Pelourinho',180,'orange',[14,70,200,550,750,950]],
@@ -1018,47 +1020,40 @@ const BRD=[
  ['card','Sorte ou Revés'],
  ['prop','Batel',220,'red',[18,90,250,700,875,1050]],
  ['prop','Aldeota',240,'red',[20,100,300,750,925,1100]],
- ['co','Cia. de Petróleo',200,20,'🛢️'],
+ ['co','Cia. de Táxi Aéreo',200,50*K,'🚁'],
  ['prop','Lago Sul',260,'yellow',[22,110,330,800,975,1150]],
  ['prop','Ponta Negra',260,'yellow',[22,110,330,800,975,1150]],
- ['co','Cia. de Água',150,12,'💧'],
+ ['co','Cia. de Táxi',150,40*K,'🚕'],
  ['prop','Jurerê',280,'yellow',[24,120,360,850,1025,1200]],
  ['gojail','Vá para a prisão'],
  ['prop','Higienópolis',300,'green',[26,130,390,900,1100,1275]],
  ['prop','Barra da Tijuca',300,'green',[26,130,390,900,1100,1275]],
  ['card','Sorte ou Revés'],
  ['prop','Itaim Bibi',320,'green',[28,150,450,1000,1200,1400]],
- ['co','Cia. Aérea',200,16,'✈️'],
+ ['co','Cia. de Aviação',200,50*K,'✈️'],
  ['card','Sorte ou Revés'],
  ['prop','Leblon',350,'dblue',[35,175,500,1100,1300,1500]],
  ['tax','Taxa de Luxo',100],
  ['prop','Jardins',400,'dblue',[50,200,600,1400,1700,2000]],
 ];
-const SQ=BRD.map((b,i)=>b[0]==='co'?{i,t:'co',n:b[1],price:b[2],mult:b[3],ic:b[4]}:{i,t:b[0],n:b[1],price:b[2]||0,g:b[3],r:b[4]});
+const SQ=BRD.map((b,i)=>b[0]==='co'?{i,t:'co',n:b[1],price:b[2]*K,mult:b[3],ic:b[4]}:{i,t:b[0],n:b[1],price:(b[2]||0)*K,g:b[3],r:b[4]&&b[4].map(x=>x*K)});
 const BUYABLE=SQ.filter(s=>s.t==='prop'||s.t==='co').map(s=>s.i);
 const GROUPS={};SQ.forEach(s=>{if(s.t==='prop')(GROUPS[s.g]=GROUPS[s.g]||[]).push(s.i)});
 const TOKENC=['#e63946','#1d4ed8','#16a34a','#facc15','#9333ea','#f97316','#ec4899','#111827','#06b6d4','#ffffff'];
 const CARDS=[
- {txt:'Avance até o Início e receba R$ 200.',mv:0},
+ {txt:`Avance até o Início e receba ${money(GO_PAY)}.`,mv:0},
  {txt:'Avance até Jardins.',mv:39},
- {txt:'Avance até Moinhos de Vento. Se passar pelo Início, receba R$ 200.',mv:21},
- {txt:'Avance até a próxima empresa.',near:'co'},
- {txt:'Avance até Leblon. Se passar pelo Início, receba R$ 200.',mv:37},
+ {txt:`Avance até Moinhos de Vento. Se passar pelo Início, receba ${money(GO_PAY)}.`,mv:21},
+ {txt:'Avance até a próxima companhia.',near:'co'},
+ {txt:`Avance até Leblon. Se passar pelo Início, receba ${money(GO_PAY)}.`,mv:37},
  {txt:'Volte 3 casas.',back:3},
  {txt:'Vá direto para a prisão! Não passe pelo Início.',jail:1},
  {txt:'Habeas Corpus! Use para sair da prisão de graça. Guarde esta carta.',free:1},
- {txt:'Erro do banco a seu favor: receba R$ 200.',m:200},
- {txt:'O banco paga dividendos de R$ 50.',m:50},
- {txt:'Você ganhou na rifa! Receba R$ 100.',m:100},
- {txt:'Herança de uma tia distante: receba R$ 100.',m:100},
- {txt:'Restituição do imposto: receba R$ 20.',m:20},
- {txt:'Venda de ações: receba R$ 50.',m:50},
- {txt:'Multa por excesso de velocidade: pague R$ 15.',m:-15},
- {txt:'Conserto do carro: pague R$ 100.',m:-100},
- {txt:'Mensalidade da escola: pague R$ 150.',m:-150},
- {txt:'Reformas: pague R$ 25 por casa e R$ 100 por hotel.',rep:[25,100]},
- {txt:'É seu aniversário! Cada jogador te dá R$ 10.',each:10},
- {txt:'Você virou síndico: pague R$ 50 a cada jogador.',each:-50},
+ ...[['Erro do banco a seu favor: receba',200],['O banco paga dividendos de',50],['Você ganhou na rifa! Receba',100],['Herança de uma tia distante: receba',100],['Restituição do imposto: receba',20],['Venda de ações: receba',50],
+   ['Multa por excesso de velocidade: pague',-15],['Conserto do carro: pague',-100],['Mensalidade da escola: pague',-150]].map(([t,v])=>({txt:t+' '+money(Math.abs(v)*K)+'.',m:v*K})),
+ {txt:`Reformas: pague ${money(25*K)} por casa e ${money(100*K)} por hotel.`,rep:[25*K,100*K]},
+ {txt:`É seu aniversário! Cada jogador te dá ${money(10*K)}.`,each:10*K},
+ {txt:`Você virou síndico: pague ${money(50*K)} a cada jogador.`,each:-50*K},
 ];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -1072,7 +1067,7 @@ function canBuild(id,i){return canBuildAt(id,i)&&S.m.cash[id]>=HC[SQ[i].g]}
 function inDebt(id){const M=S.m;return M.cash[id]<0||(M.stage==='pay'&&M.due&&M.due.id===id&&M.cash[id]<M.due.amt)}
 function canSell(id,i){const s=SQ[i],o=S.m.own[i];return !!(o&&o.o===id&&s.t==='prop'&&o.h>0)}
 function canMortgage(id,i){const o=S.m.own[i];return o&&o.o===id&&!o.mort&&!(o.h>0)&&inDebt(id)}
-const unmortCost=i=>Math.ceil(SQ[i].price/2*1.1);
+const unmortCost=i=>Math.ceil(SQ[i].price*11/20/K)*K;
 function canUnmortgage(id,i){const o=S.m.own[i];return o&&o.o===id&&o.mort&&S.m.cash[id]>=unmortCost(i)}
 function pctOwned(){return Math.round(BUYABLE.filter(i=>S.m.own[i]).length/BUYABLE.length*100)}
 function anyBuildings(){return BUYABLE.some(i=>S.m.own[i]&&S.m.own[i].h>0)}
@@ -1088,7 +1083,7 @@ function mlog(t){S.m.log.unshift(t);S.m.log=S.m.log.slice(0,40)}
 // popup que aparece pra todo mundo
 function pop(ic,txt,kind){mlog(ic+' '+txt);fx({k:'pop',ic,txt,kind:kind||''})}
 function bank(id,d){S.m.cash[id]+=d;fx({k:'money',id,d})}
-function payTo(from,to,amt){S.m.cash[from]-=amt;S.m.cash[to]+=amt;fx({k:'money',id:from,d:-amt});fx({k:'money',id:to,d:amt})}
+function payTo(from,to,amt){S.m.cash[from]-=amt;S.m.cash[to]+=amt;fx({k:'money',id:from,d:-amt,peer:to});fx({k:'money',id:to,d:amt,peer:from})}
 function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, hipoteque ou negocie.`,'bad')}
 function monoStart(){
   const start=+$('sMoney').value,unlock=0;
@@ -1102,7 +1097,7 @@ function monoStart(){
 }
 function moveTo(p,dest,walk=true){const M=S.m,from=M.pos[p.id];
   if(walk){let j=from;while(j!==dest){j=(j+1)%40;M.path.push(j)}}
-  if(walk&&dest<from){bank(p.id,200);pop('🏁',`${p.name} passou pelo Início e recebeu R$ 200 do Banco`,'good')}
+  if(walk&&dest<from){bank(p.id,GO_PAY);pop('🏁',`${p.name} passou pelo Início e recebeu ${money(GO_PAY)} do Banco`,'good')}
   M.pos[p.id]=dest;M.seq++;M.mv={id:p.id,from,to:dest,walk,seq:M.seq};
   return walk?((dest-from+40)%40)*190+450:450}
 function later(ms,fn){const r=S.round;setTimeout(()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='mono')return;fn();changed()},ms)}
@@ -1121,7 +1116,7 @@ function land(p,sum){const M=S.m,i=M.pos[p.id],s=SQ[i];
     if(o&&o.o!==p.id){ // caiu no de alguém: aluguel obrigatório, sem compra
       if(o.mort)pop('📍',`${p.name} parou em ${s.n}, que está hipotecada: não paga aluguel.`);
       else if(M.jail[o.o])pop('🔒',`${p.name} parou em ${s.n}, mas ${pname(o.o)} está preso e não recebe aluguel!`,'good');
-      else{const r=rentFor(i,sum);return askPay(p,r,o.o,`aluguel de ${s.n}${s.t==='co'?` (dados ${sum} × ${s.mult})`:''}`)}
+      else{const r=rentFor(i,sum);return askPay(p,r,o.o,`aluguel de ${s.n}${s.t==='co'?` (dados ${sum} × ${money(s.mult)})`:''}`)}
       return offer(p)}}
   else if(s.t==='tax')return askPay(p,s.price,null,s.n);
   else if(s.t==='gojail')return sendJail(p);
@@ -1204,7 +1199,7 @@ function monoAction(m){
       const ok=D&&M.stage==='pay'&&D.id===T.from&&D.to===T.to&&M.paySeq===T.paySeq&&T.give.props.every(i=>tradeable(T.from,i))&&M.cash[T.from]>=T.give.money;
       if(!ok){pop('⚠️','O acordo não vale mais (algo mudou). Cancelado.');M.trade=null;break}
       T.give.props.forEach(i=>M.own[i].o=T.to);
-      if(T.give.money){M.cash[T.from]-=T.give.money;M.cash[T.to]+=T.give.money}
+      if(T.give.money)payTo(T.from,T.to,T.give.money);
       fx({k:'deal',id:T.from,to:T.to});const pl=[...T.give.props.map(i=>SQ[i].n),T.give.money?money(T.give.money):null].filter(Boolean).join(', ');
       pop('✅',`${pname(T.to)} aceitou o acordo: recebeu ${pl} e a dívida de ${money(T.debt)} de ${pname(T.from)} foi quitada!`,'good');
       M.trade=null;M.due=null;offer(deb)}break;
@@ -1230,7 +1225,7 @@ function drawBoardTex(){const P=2048/13,c=document.createElement('canvas');c.wid
   for(const s of SQ){const [cx,cy]=sqCenter(s.i),sd=sideOf(s.i);g.save();g.translate(cx*P,cy*P);
     if(sd<0){g.strokeRect(-P,-P,2*P,2*P);g.fillStyle='#1d2b1f';
       const em={go:'🏁',jail:'🔒',park:'🏖️',gojail:'🚔'}[s.t];g.font='bold 74px sans-serif';g.fillText(em,0,-22);
-      g.font='bold 34px Fredoka, sans-serif';g.fillText(s.n.toUpperCase(),0,60);if(s.t==='go'){g.font='bold 24px Fredoka, sans-serif';g.fillText('receba R$ 200',0,95)}
+      g.font='bold 34px Fredoka, sans-serif';g.fillText(s.n.toUpperCase(),0,60);if(s.t==='go'){g.font='bold 24px Fredoka, sans-serif';g.fillText('receba '+money(GO_PAY),0,95)}
       g.restore();continue}
     g.rotate([0,Math.PI/2,Math.PI,-Math.PI/2][sd]);
     g.strokeRect(-P/2,-P,P,2*P);
@@ -1239,8 +1234,8 @@ function drawBoardTex(){const P=2048/13,c=document.createElement('canvas');c.wid
     const lines=wrapText(g,s.n.toUpperCase(),P-14);lines.forEach((l,k)=>g.fillText(l,0,-.3*P+k*26));
     const em=s.t==='co'?s.ic:{card:'❓',tax:'💰'}[s.t];
     if(em){g.font='54px sans-serif';g.fillText(em,0,.3*P)}
-    if(s.price){g.font='bold 23px Fredoka, sans-serif';g.fillText(money(s.price),0,.78*P)}
-    if(s.t==='co'){g.font='bold 19px Fredoka, sans-serif';g.fillStyle='#c92a2a';g.fillText('dados × '+s.mult,0,.56*P)}
+    if(s.price){g.font='bold 21px Fredoka, sans-serif';g.fillText(money(s.price),0,.78*P)}
+    if(s.t==='co'){g.font='bold 19px Fredoka, sans-serif';g.fillStyle='#c92a2a';g.fillText('dados × '+s.mult/K+' mil',0,.56*P)}
     g.restore()}
   g.save();g.translate(1024,1024);g.rotate(-Math.PI/4);g.fillStyle='#c92a2a';g.font='bold 120px Fredoka, sans-serif';g.fillText('IMPÉRIO',0,-70);g.fillStyle='#1d2b1f';g.font='bold 86px Fredoka, sans-serif';g.fillText('IMOBILIÁRIO',0,50);g.restore();
   g.save();g.translate(1024+330,1024+330);g.rotate(-Math.PI/4);g.fillStyle='#ffe066';g.fillRect(-150,-90,300,180);g.strokeRect(-150,-90,300,180);g.fillStyle='#1d2b1f';g.font='bold 34px Fredoka, sans-serif';g.fillText('SORTE OU',0,-20);g.fillText('REVÉS ❓',0,25);g.restore();
@@ -1282,13 +1277,14 @@ function updateBoard(){const M=S.m;boardG.visible=true;
         else for(let k=0;k<o.h;k++){const off=(k-(o.h-1)/2)*.24;const h=box(.11,.11,.11,lam('#2f9e44'));h.position.copy(b2w(bx+ax*off,by+ay*off,.055));dynG.add(h);
           const r=new THREE.Mesh(new THREE.ConeGeometry(.09,.08,4),lam('#2b8a3e'));r.position.copy(b2w(bx+ax*off,by+ay*off,.15));r.rotation.y=Math.PI/4;dynG.add(r)}}}}
   // dados
+  updateTable();
   if(M.rollSeq!==lastRoll){const first=lastRoll===-1;lastRoll=M.rollSeq;if(!first)throwDice(M.dice,curP());else dice.forEach((d,k)=>setDieFace(d,M.dice[k],0))}
 }
 function setDieFace(d,v,yaw){const f=DFACE[v];d.outer.rotation.set(0,yaw,0);d.d.rotation.set(f[0],0,f[1])}
 function throwDice(vals,p){const c=p&&chars.get(p.id);const from=c?c.obj.position.clone().multiplyScalar(.75):new THREE.Vector3(0,0,5);from.y=BOARD_Y+1.2;
   dice.forEach((d,k)=>{const to=new THREE.Vector3((Math.random()-.5)*1.6+(k?.35:-.35),BOARD_Y+.17,(Math.random()-.5)*1.6);
     d.anim={t:0,from:from.clone().add(new THREE.Vector3(k*.3,0,0)),to,v:vals[k],yaw:Math.random()*6,sx:(2+Math.random()*3|0)*Math.PI*2,sz:(2+Math.random()*3|0)*Math.PI*2}});sfx.dice()}
-function animMono(dt,t){if(!boardG||!boardG.visible)return;
+function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);
   for(const d of dice){const a=d.anim;if(!a)continue;a.t=Math.min(1,a.t+dt/.85);const e=1-Math.pow(1-a.t,3);
     d.outer.position.lerpVectors(a.from,a.to,e);d.outer.position.y=a.to.y+(1-a.t)*1.1*Math.abs(Math.sin(a.t*Math.PI*2.5))+(1-e)*.3;
     const f=DFACE[a.v];d.outer.rotation.set(0,a.yaw*(1-e)+a.yaw,0);d.d.rotation.set(f[0]+a.sx*(1-e),0,f[1]+a.sz*(1-e));if(a.t>=1)d.anim=null}
@@ -1296,6 +1292,79 @@ function animMono(dt,t){if(!boardG||!boardG.visible)return;
     tk.hop=(tk.hop||0)+dt/.19;const nx=tk.path[0],from=tokenSpot(tk.sq,tk.k),to=tokenSpot(nx,tk.k),h=Math.min(1,tk.hop);
     tk.mesh.position.lerpVectors(from,to,h);tk.mesh.position.y+=Math.sin(h*Math.PI)*.25;
     if(tk.hop>=1){tk.hop=0;tk.sq=nx;tk.path.shift();sfx.step()}}}
+
+// ---------- dinheiro (notas) e cartas de cada jogador na mesa ----------
+const DEN=[1000,5000,10000,50000,100000,500000],DENC={1000:'#eef1f4',5000:'#ffc2d6',10000:'#b9f0c2',50000:'#a5d8ff',100000:'#ffe066',500000:'#ffb38a'};
+const DEN_START={1000:8,5000:10,10000:10,50000:0,100000:8,500000:2},START_SUM=1958000,MY=1.895,BANK_POS=new THREE.Vector3(0,BOARD_Y+.15,0);
+let wal={},walHide={},walRound=-1,mFly=[];const mTab=new Map(),billMats={},deedMats={},cntTex={};
+const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.26,.008,.35);
+const denLbl=d=>d>=1000?d/1000+' MIL':d;
+function billMat(d){if(billMats[d])return billMats[d];
+  const t=canvasTex(128,64,g=>{g.fillStyle=DENC[d];g.fillRect(0,0,128,64);g.strokeStyle='#0005';g.lineWidth=3;g.strokeRect(5,5,118,54);
+    g.fillStyle='#0003';g.beginPath();g.arc(100,32,16,0,7);g.fill();g.fillStyle='#1d2b1f';g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 22px Fredoka, sans-serif';g.fillText(denLbl(d),56,34);g.font='bold 11px sans-serif';g.fillText('R$',18,16);g.fillText('R$',110,52)});
+  t.magFilter=THREE.LinearFilter;const top=new THREE.MeshLambertMaterial({map:t}),side=lam(DENC[d]);
+  return billMats[d]=[side,side,top,side,side,side]}
+function deedMat(key){if(deedMats[key])return deedMats[key];
+  const [i,mort]=String(key).split(':'),hc=i==='hc';
+  const t=canvasTex(96,128,g=>{g.textAlign='center';g.textBaseline='middle';
+    if(hc){g.fillStyle='#ffe066';g.fillRect(0,0,96,128);g.strokeStyle='#8a6d00';g.lineWidth=4;g.strokeRect(4,4,88,120);g.fillStyle='#1d2b1f';g.font='36px sans-serif';g.fillText('⚖️',48,42);g.font='bold 15px Fredoka, sans-serif';g.fillText('HABEAS',48,82);g.fillText('CORPUS',48,100);return}
+    const s=SQ[+i];g.fillStyle='#fff';g.fillRect(0,0,96,128);g.fillStyle=s.t==='prop'?GRP[s.g]:'#24402a';g.fillRect(6,6,84,30);
+    g.fillStyle='#fff';g.font=s.t==='co'?'22px sans-serif':'bold 12px sans-serif';g.fillText(s.t==='co'?s.ic:'TÍTULO',48,22);
+    g.fillStyle='#1d2b1f';g.font='bold 13px Fredoka, sans-serif';wrapText(g,s.n.toUpperCase(),84).slice(0,3).forEach((l,k)=>g.fillText(l,48,54+k*15));
+    g.font='bold 12px Fredoka, sans-serif';g.fillText(money(s.price),48,112);
+    if(mort){g.fillStyle='#000a';g.fillRect(0,0,96,128);g.save();g.translate(48,64);g.rotate(-.5);g.fillStyle='#ff8787';g.font='bold 13px Fredoka, sans-serif';g.fillText('HIPOTECADA',0,0);g.restore()}
+    g.strokeStyle='#0006';g.lineWidth=2;g.strokeRect(1,1,94,126)});
+  t.magFilter=THREE.LinearFilter;const side=lam('#f1f1f1');return deedMats[key]=[side,side,new THREE.MeshLambertMaterial({map:t}),side,side,side]}
+function cntMat(n){if(!cntTex[n])cntTex[n]=canvasTex(64,32,g=>{g.fillStyle='#000a';g.beginPath();g.roundRect?g.roundRect(4,2,56,28,12):g.rect(4,2,56,28);g.fill();g.fillStyle='#fff';g.font='bold 20px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n+'×',32,17)});
+  return new THREE.SpriteMaterial({map:cntTex[n],depthTest:false})}
+// carteira (só visual, em cada tela): quantas notas de cada valor
+const walSum=w=>DEN.reduce((s,d)=>s+d*(w[d]||0),0);
+function decomp(amt){const out=[];let r=Math.round(amt/K)*K;for(let k=DEN.length-1;k>=0;k--){const d=DEN[k];while(r>=d){out.push(d);r-=d}}return out}
+function walAdd(w,amt){decomp(amt).forEach(d=>w[d]=(w[d]||0)+1)}
+function walTake(w,amt){let r=Math.round(amt/K)*K;
+  for(let k=DEN.length-1;k>=0&&r>0;k--){const d=DEN[k];while(r>=d&&w[d]>0){w[d]--;r-=d}}
+  if(r>0){const d=DEN.find(d=>d>=r&&w[d]>0);if(d){w[d]--;walAdd(w,d-r);r=0}else DEN.forEach(d=>w[d]=0)}} // quebra uma nota maior e pega o troco
+function walInit(amt){const w={};DEN.forEach(d=>w[d]=0);amt=Math.max(0,amt);if(amt>=START_SUM){Object.assign(w,DEN_START);walAdd(w,amt-START_SUM)}else walAdd(w,amt);return w}
+function syncWallets(){const M=S.m;
+  if(walRound!==S.round){walRound=S.round;wal={};walHide={};mFly.forEach(f=>boardG.remove(f.m));mFly=[]}
+  for(const p of S.players){const tgt=p.alive?Math.max(0,M.cash[p.id]):0;
+    if(!wal[p.id]){wal[p.id]=walInit(tgt);walHide[p.id]={};continue}
+    const cur=walSum(wal[p.id]);if(cur<tgt)walAdd(wal[p.id],tgt-cur);else if(cur>tgt)walTake(wal[p.id],cur-tgt)}}
+function tabFor(id){let T=mTab.get(id);if(T)return T;
+  const g=new THREE.Group();boardG.add(g);T={g,piles:{},cnt:{},cards:new THREE.Group(),cardSig:''};g.add(T.cards);
+  DEN.forEach((d,k)=>{const m=new THREE.Mesh(pileGeo,billMat(d));m.castShadow=true;m.position.set((k-2.5)*.54,0,.3);m.rotation.y=(Math.random()-.5)*.12;g.add(m);T.piles[d]=m;
+    const sp=new THREE.Sprite(cntMat(0));sp.scale.set(.34,.17,1);sp.position.set((k-2.5)*.54,.1,.52);sp.renderOrder=5;g.add(sp);T.cnt[d]=sp});
+  mTab.set(id,T);return T}
+function pileTop(id,d){const T=mTab.get(id);if(!T)return BANK_POS.clone();const m=T.piles[d];const v=new THREE.Vector3(0,m.scale.y+.01,0);m.localToWorld(v.divide(m.scale));return v}
+function updateTable(){const M=S.m;syncWallets();
+  for(const [id,T] of mTab)if(!S.players.some(p=>p.id===id)){boardG.remove(T.g);mTab.delete(id)}
+  for(const p of S.players){const c=chars.get(p.id);if(!c||!c.target)continue;const T=tabFor(p.id);
+    const dx=Math.cos(c.angle),dz=Math.sin(c.angle),rr=TABLE_R-.95;T.g.position.set(dx*rr,MY,dz*rr);T.g.rotation.y=Math.atan2(dx,dz);T.g.updateMatrixWorld(true);
+    const w=wal[p.id]||{},h=walHide[p.id]||{};
+    DEN.forEach(d=>{const n=Math.max(0,(w[d]||0)-(h[d]||0)),m=T.piles[d],sp=T.cnt[d];m.visible=n>0;m.scale.y=Math.max(.001,Math.min(n,40)*.012);
+      sp.visible=n>0;if(n>0&&sp.userData.n!==n){sp.userData.n=n;sp.material=cntMat(n)}sp.position.y=m.scale.y+.1});
+    // cartas: propriedades (hipotecadas viradas) + Habeas Corpus
+    const own=BUYABLE.filter(i=>M.own[i]&&M.own[i].o===p.id),keys=[...own.map(i=>i+':'+(M.own[i].mort?1:'')),...Array(M.jcard[p.id]||0).fill('hc')],sig=keys.join();
+    if(sig!==T.cardSig){T.cardSig=sig;while(T.cards.children.length)T.cards.remove(T.cards.children[0]);
+      const n=keys.length,sp=Math.min(.28,3.1/Math.max(1,n));
+      keys.forEach((k,j)=>{const m=new THREE.Mesh(cardGeo,deedMat(k));m.position.set((j-(n-1)/2)*sp,.004+j*.002,-.3);m.rotation.y=(Math.random()-.5)*.08;m.castShadow=true;T.cards.add(m)})}}}
+// notas voando de um jogador pro outro (ou do/para o Banco, no meio do tabuleiro)
+function flyBills(fromId,toId,amt){const parts=decomp(amt);if(!parts.length)return;
+  if(toId&&walHide[toId])parts.forEach(d=>walHide[toId][d]=(walHide[toId][d]||0)+1);
+  const n=Math.min(parts.length,14),chunks=Array.from({length:n},()=>[]);parts.forEach((d,k)=>chunks[k%n].push(d));
+  chunks.forEach((ch,k)=>{const d=ch[0],m=new THREE.Mesh(flyGeo,billMat(d));boardG.add(m);
+    const from=fromId?pileTop(fromId,d):BANK_POS.clone(),to=toId?pileTop(toId,d):BANK_POS.clone();m.position.copy(from);
+    mFly.push({m,from,to,to_id:toId,dens:ch,t:-k*.07,spin:(Math.random()-.5)*7,last:k===n-1})});
+  setTimeout(()=>beep(1800,.05,'triangle',.03),80)}
+function animFly(dt){for(let k=mFly.length-1;k>=0;k--){const f=mFly[k];f.t+=dt/.75;const t=Math.max(0,f.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  if(f.to_id&&t>0)f.to=pileTop(f.to_id,f.dens[0]);
+  f.m.position.lerpVectors(f.from,f.to,e);f.m.position.y+=Math.sin(Math.min(1,t)*Math.PI)*1.1;f.m.rotation.set(Math.sin(t*9)*.35,f.spin*t,Math.cos(t*7)*.25);f.m.visible=f.t>0;
+  if(f.t>=1){boardG.remove(f.m);mFly.splice(k,1);const h=f.to_id&&walHide[f.to_id];if(h)f.dens.forEach(d=>h[d]=Math.max(0,(h[d]||0)-1));beep(2200+Math.random()*400,.03,'triangle',.025);if(S&&S.m)updateTable()}}}
+function walFx(m){if(!S||!S.m||!boardG||!wal[m.id])return;const amt=Math.abs(m.d);
+  if(m.d<0){walTake(wal[m.id],amt);if(!m.peer)flyBills(m.id,null,amt)}
+  else{walAdd(wal[m.id],amt);flyBills(m.peer&&wal[m.peer]?m.peer:null,m.id,amt)}
+  updateTable()}
 
 // ---------- interface ----------
 let monoUIBuilt=false;
@@ -1325,10 +1394,10 @@ const sqHead=s=>`<div class="sqHead" style="background:${s.t==='prop'?GRP[s.g]:'
 // texto da carta (escritura): preço, aluguéis, casa e hipoteca
 function sqInfo(i){const s=SQ[i];let h='';
   if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Hipoteca: ${money(s.price/2)}</div>`}
-  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${s.mult}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Hipoteca: ${money(s.price/2)}</div>`;
+  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${money(s.mult)}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Hipoteca: ${money(s.price/2)}</div>`;
   else if(s.t==='tax')h+=`<div>Pague <b>${money(s.price)}</b> ao Banco.</div>`;
   else if(s.t==='card')h+='<div>Puxe uma carta de Sorte ou Revés.</div>';
-  else if(s.t==='go')h+='<div>Receba R$ 200 sempre que passar aqui.</div>';
+  else if(s.t==='go')h+=`<div>Receba ${money(GO_PAY)} sempre que passar aqui.</div>`;
   else if(s.t==='gojail')h+='<div>Vá direto para a prisão.</div>';
   else if(s.t==='jail')h+='<div>Só visitando… ou preso! Preso não recebe aluguel. Pra sair: dados iguais (3 tentativas) ou Habeas Corpus.</div>';
   else h+='<div>Descanse, nada acontece aqui.</div>';
@@ -1401,7 +1470,7 @@ function openTrade(){const M=S.m;if(!tradeUnlocked(myId))return;const D=M.due,to
   el.classList.remove('hide')}
 function playMonoFx(m){
   if(m.k==='pop'){showPop(m);return}
-  if(m.k==='money'){floatText(m.id,(m.d>0?'+':'-')+money(Math.abs(m.d)).replace('-',''),m.d>0?'#7dffb3':'#ffb3c0');if(m.id===myId)(m.d>0?sfx.coin:sfx.pay)()}
+  if(m.k==='money'){walFx(m);floatText(m.id,(m.d>0?'+':'-')+money(Math.abs(m.d)).replace('-',''),m.d>0?'#7dffb3':'#ffb3c0');if(m.id===myId)(m.d>0?sfx.coin:sfx.pay)()}
   if(m.k==='buy'||m.k==='build'){charFx(m.id,'ok');if(m.k==='build')sfx.ok()}
   if(m.k==='jail'){charFx(m.id,'life');sfx.life()}
   if(m.k==='broke'){charFx(m.id,'life');sfx.life()}
@@ -1929,7 +1998,7 @@ function botRaise(p){const M=S.m;
   const sell=BUYABLE.find(i=>canSell(p.id,i));if(sell!=null)return{t:'m_sell',i:sell};
   const mort=BUYABLE.filter(i=>canMortgage(p.id,i)).sort((a,b)=>SQ[a].price-SQ[b].price)[0];if(mort!=null)return{t:'m_mort',i:mort};
   return{t:'m_broke'}}
-function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],res=[0,60,150,220][botLvl()];
+function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],res=[0,60,150,220][botLvl()]*K;
   const T=M.trade;if(T&&T.to===p.id){const val=o=>o.money+o.props.reduce((s,i)=>s+(M.own[i]&&M.own[i].mort?SQ[i].price/2:SQ[i].price),0);
     const good=val(T.give)>=(T.debt||0)*[0,.7,.85,1][botLvl()];return{t:good?'m_accept':'m_reject'}} // aceita se a oferta cobre (quase) a dívida
   if(M.stage==='moving')return null;
@@ -1939,7 +2008,7 @@ function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],r
   if(M.stage==='debt'){if(cash<0)return botRaise(p);return null}
   if(M.stage==='buy'){const h=M.opts.find(o=>o.k==='house'&&canBuild(p.id,o.i)&&cash-HC[SQ[o.i].g]>=res);if(h)return{t:'m_house',i:h.i};
     const b=M.opts.find(o=>o.k==='buy'&&cash-SQ[o.i].price>=res*.6);if(b)return{t:'m_buy',i:b.i};return{t:'m_skip'}}
-  if(M.stage==='end'&&cash>600){const u=BUYABLE.find(i=>canUnmortgage(p.id,i)&&cash-unmortCost(i)>500);if(u!=null)return{t:'m_unmort',i:u}}
+  if(M.stage==='end'&&cash>600*K){const u=BUYABLE.find(i=>canUnmortgage(p.id,i)&&cash-unmortCost(i)>500*K);if(u!=null)return{t:'m_unmort',i:u}}
   return null}
 
 // ---- Dama ----

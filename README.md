@@ -5,7 +5,7 @@ Jogos de mesa multiplayer 3D que rodam direto no navegador, sem instalar nada e 
 ## Jogos
 
 - **Palavras** — jogo de palavras em português, com tempo, letras e erros limitados.
-- **Banco Imobiliário** — tabuleiro 3D de 40 casas, com compra de propriedades, casas, prisão e falência.
+- **Banco Imobiliário** — tabuleiro 3D de 40 casas na edição de valores altos (R$ 1.958.000 em notas pra cada um), com compra de propriedades, casas, companhias (dados × R$ 50 mil / 40 mil), prisão e falência. As notas e as cartas de cada jogador ficam na mesa, e o dinheiro voa de um monte pro outro nos pagamentos.
 - **Uno** — partida de cartas.
 - **Dama** — dama brasileira: captura obrigatória (você escolhe qual, sem lei da maioria), homens capturam para trás e dama voadora.
 - **Xadrez** — regras completas: xeque, xeque-mate, roque, en passant, promoção e empates (afogamento, repetição, 50 lances, material insuficiente).
