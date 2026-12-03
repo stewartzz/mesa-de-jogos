@@ -11,6 +11,8 @@ Jogos de mesa multiplayer 3D que rodam direto no navegador, sem instalar nada e 
 - **Xadrez** — regras completas: xeque, xeque-mate, roque, en passant, promoção e empates (afogamento, repetição, 50 lances, material insuficiente).
 - **Batalha Naval** — cada um posiciona sua frota em segredo e atira no mar do outro (opção de atirar de novo ao acertar).
 
+**Bots:** o dono da mesa pode adicionar bots (🤖 + Bot no lobby) em todos os jogos, com nível Fácil, Médio ou Difícil. Os bots rodam no PC do dono.
+
 Dama, Xadrez e Batalha Naval são para 2 jogadores; os demais da mesa assistem.
 
 Tem chat da mesa (botão 💬) para jogadores e espectadores.
