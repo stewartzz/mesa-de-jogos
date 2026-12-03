@@ -89,8 +89,8 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 .mp i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:0 0 auto}.mp b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mp.cur{border-color:#ffcc33;background:#000c}.mp.out{opacity:.45;text-decoration:line-through}
 .neg{color:#ff6b81!important}
-#mBar{left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,96vw);background:#fffffff2;border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
-#mInfo{font-size:16px;margin-bottom:8px;min-height:22px}
+#mBar{left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:min(640px,96vw);background:#fffffff2;border-radius:16px;padding:8px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
+#mInfo{font-size:15px;margin-bottom:6px}#mInfo:empty{display:none}
 #mBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#mBtns button{font-size:15px;padding:9px 12px}
 #mBtns .big{font-size:18px;padding:11px 18px}#mBtns .bad{background:var(--bad)}#mBtns .ghost{background:#5a6390}#mBtns .small{font-size:12px;padding:7px 9px}
 #mSide{top:46px;right:10px;width:min(300px,60vw);background:#fffffff2;border-radius:14px;box-shadow:0 6px 24px #0004;color:var(--txt);overflow:hidden}
@@ -99,6 +99,9 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 .pr{display:flex;align-items:center;gap:4px;font-size:13px;padding:3px 0;border-bottom:1px solid #eee}.pr i{width:10px;height:22px;border-radius:3px;flex:0 0 auto}.pr span{flex:1}
 .pr button{font-size:11px;padding:4px 6px;box-shadow:none;border-radius:7px}
 #mLog{left:10px;bottom:12px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45;max-height:30vh;overflow:hidden}
+.lgH{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;opacity:.85}.lgH button{background:#fff3;box-shadow:none;padding:0 8px;font-size:15px;line-height:20px;border-radius:7px;color:#fff}
+#mLogB{margin-top:3px}#mLog.min{width:auto}#mLog.min #mLogB{display:none}
+.lab.fpme .nm,.lab.fpme .hp,.lab.fpme .bub{display:none}
 #uno{inset:0;pointer-events:none}#uno>*{pointer-events:auto;position:absolute}
 #uPlayers{top:10px;left:10px;display:flex;flex-direction:column;gap:5px;max-width:230px}#uPlayers em{color:#ffcc33;font-style:normal;font-weight:700}
 #uTop{top:46px;right:10px;background:#fffffff2;border-radius:14px;padding:8px 10px;display:flex;gap:10px;align-items:center;color:var(--txt);font-size:14px;box-shadow:0 6px 24px #0004}
@@ -171,7 +174,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
+<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="endBtn" class="hide" style="background:#5a6390;width:100%">🏁 Encerrar jogo</button><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -275,7 +278,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="mono" class="ui hide">
   <div id="mPlayers"></div>
   <div id="mSide"></div>
-  <div id="mLog"></div>
+  <div id="mLog"><div class="lgH"><b>📜 Acontecimentos</b><button id="mLogMin" title="Minimizar">–</button></div><div id="mLogB"></div></div>
   <div id="mBar"><div id="mInfo"></div><div id="mBtns"></div></div>
   <div id="mOffer" class="hide"></div>
   <div id="mBuy" class="hide"></div>
@@ -641,7 +644,9 @@ function floatText(id,text,color){
 
 // câmera
 let camMode='auto';const camPos=new THREE.Vector3(0,10,12),camLook=new THREE.Vector3(0,1.6,0);
-$('camSel').onchange=()=>{camMode=$('camSel').value};
+let monoCam=localStorage.getItem('monoCam')||'fp',wasMono=false;
+$('camSel').onchange=()=>{camMode=$('camSel').value;if(S&&S.game==='mono'){monoCam=camMode;localStorage.setItem('monoCam',camMode)}};
+$('endBtn').onclick=()=>{const b=$('endBtn');if(!b.dataset.c){b.dataset.c=1;b.textContent='Encerrar mesmo?';return}b.dataset.c='';b.textContent='🏁 Encerrar jogo';$('menuPop').classList.add('hide');act({t:S.game==='mono'?'m_finish':'u_finish'})};
 // Banco: a câmera vai pra perto da SUA peça enquanto ela anda e fica 2s mostrando onde caiu (opcional)
 let followTok=localStorage.getItem('followTok')!=='0',followFrom=-1e9,camFollow=null;$('followChk').checked=followTok;$('followChk').onchange=()=>{followTok=$('followChk').checked;localStorage.setItem('followTok',followTok?'1':'0')};
 $('menuBtn').onclick=e=>{e.stopPropagation();$('menuPop').classList.toggle('hide')};
@@ -690,7 +695,8 @@ function loop(now){
   if(camMode==='top'&&S&&S.phase==='playing'&&!MONO&&!BGP){wantPos=new THREE.Vector3(0,(TABLE_R+9)*far,(TABLE_R+5)*far);wantLook=new THREE.Vector3(0,1.4,0)}
   const camK=camFollow?.006:.04;camPos.lerp(wantPos,1-Math.pow(camK,dt));camLook.lerp(wantLook,1-Math.pow(camK,dt));camera.position.copy(camPos);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*.9)}camera.lookAt(camLook);
   {const fpOn=MONO&&camMode==='fp'&&S.phase==='playing',mc=chars.get(myId);if(mc){if(fpOn){mc.obj.visible=false;mc.fpHid=1}else if(mc.fpHid){mc.obj.visible=true;mc.fpHid=0}}}
-  $('camFP').hidden=!MONO;$('followRow').style.display=MONO?'':'none';if(!MONO&&camMode==='fp'){camMode='auto';$('camSel').value='auto'}
+  $('camFP').hidden=!MONO;$('followRow').style.display=MONO?'':'none';if(MONO!==wasMono){wasMono=MONO;if(MONO){camMode=monoCam;$('camSel').value=camMode}else if(camMode==='fp'){camMode='auto';$('camSel').value='auto'}}
+  {const eb=$('endBtn'),on=!!(isHost&&S&&S.phase==='playing'&&(MONO||UNO));if(eb.classList.contains('hide')===on){eb.classList.toggle('hide',!on);eb.dataset.c='';eb.textContent='🏁 Encerrar jogo'}}
   // placa da letra
   letterSign.position.set(0,2.55+Math.sin(t*2)*.12,0);letterSign.visible=!(MONO||UNO||BGP||editing||(S&&S.phase==='playing'&&camMode==='auto'));letterSign.rotation.y=t*.8;
   // personagens
@@ -726,8 +732,10 @@ function loop(now){
     u.body.rotation.x=-u.dead*1.1;u.body.position.z=-u.dead*.3;
     if(dead!==u.wasDead){u.wasDead=dead;u.mats.forEach(m=>{if(!m.userData.c)m.userData.c=m.color.clone();m.color.copy(dead?new THREE.Color('#888'):m.userData.c)})}
     // rótulo
-    const l=labels.get(id);if(l){if(S&&S.game==='uno'&&S.u&&S.u.hands[id])l.hp.textContent='🃏 '+S.u.hands[id].length+(S.u.hands[id].length===1?' UNO!':'');if(S&&S.game==='mono'&&S.m)l.hp.textContent=p&&p.alive?money(S.m.cash[id])+(S.m.jail[id]?' 🔒':''):'💀 faliu';const v=c.obj.position.clone();v.y=3.55;v.project(camera);
-      const vis=v.z<1;l.el.style.opacity=vis?(typing||!curId?1:.85):0;l.el.style.left=((v.x+1)/2*innerWidth)+'px';l.el.style.top=((1-v.y)/2*innerHeight)+'px';const speaking=l.cb.classList.contains('on');l.el.style.zIndex=typing||speaking?3:1;if(speaking&&vis)fitBubble(l)}
+    const l=labels.get(id);if(l){if(S&&S.game==='uno'&&S.u&&S.u.hands[id])l.hp.textContent='🃏 '+S.u.hands[id].length+(S.u.hands[id].length===1?' UNO!':'');if(S&&S.game==='mono'&&S.m)l.hp.textContent=p&&p.alive?money(S.m.cash[id])+(S.m.jail[id]?' 🔒':''):'💀 faliu';const fpL=S&&S.game==='mono'&&S.phase==='playing'&&camMode==='fp'&&!camFollow,Tb=fpL&&mTab.get(id),v=c.obj.position.clone();v.y=3.55;
+      if(Tb){v.set(Tb.g.position.x,MY+.95,Tb.g.position.z).lerp(new THREE.Vector3(c.obj.position.x,MY+.95,c.obj.position.z),.35)}
+      v.project(camera);const fpMe=fpL&&id===myId;l.el.classList.toggle('fpme',fpMe);if(fpMe){v.set(0,-.25,0)}
+      const vis=v.z<1;l.el.style.opacity=vis?(typing||!curId||fpMe?1:.85):0;l.el.style.left=((v.x+1)/2*innerWidth)+'px';l.el.style.top=((1-v.y)/2*innerHeight)+'px';const speaking=l.cb.classList.contains('on');l.el.style.zIndex=typing||speaking?3:1;if(speaking&&vis)fitBubble(l)}
   }
   animTears(dt);  animMono(dt,t);animUno(dt,t);animBG(dt,t);
   renderer.render(scene,camera);
@@ -1311,7 +1319,15 @@ function setDieFace(d,v,yaw){const f=DFACE[v];d.outer.rotation.set(0,yaw,0);d.d.
 function throwDice(vals,p){const c=p&&chars.get(p.id);const from=c?c.obj.position.clone().multiplyScalar(.75):new THREE.Vector3(0,0,5);from.y=BOARD_Y+1.2;
   dice.forEach((d,k)=>{const to=new THREE.Vector3((Math.random()-.5)*1.6+(k?.35:-.35),BOARD_Y+.17,(Math.random()-.5)*1.6);
     d.anim={t:0,from:from.clone().add(new THREE.Vector3(k*.3,0,0)),to,v:vals[k],yaw:Math.random()*6,sx:(2+Math.random()*3|0)*Math.PI*2,sz:(2+Math.random()*3|0)*Math.PI*2}});sfx.dice()}
-function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);
+let turnRing=null;
+function animTurnRing(t){if(!turnRing){const mk=(r0,r1,op)=>new THREE.Mesh(new THREE.RingGeometry(r0,r1,72),new THREE.MeshBasicMaterial({color:'#3dff6e',transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));
+    turnRing=new THREE.Group();const a=mk(1.78,1.9,.95),b=mk(1.6,2.12,.28);a.renderOrder=b.renderOrder=4;turnRing.add(b,a);turnRing.rotation.x=-Math.PI/2;boardG.add(turnRing)}
+  const cur=S&&S.phase==='playing'&&S.players[S.turn],c=cur&&cur.alive&&chars.get(cur.id),T=cur&&mTab.get(cur.id);
+  turnRing.visible=!!(c&&T);if(!turnRing.visible)return;
+  const tgt=new THREE.Vector3(c.obj.position.x,0,c.obj.position.z).lerp(new THREE.Vector3(T.g.position.x,0,T.g.position.z),.62);
+  if(turnRing.userData.id!==cur.id){turnRing.userData.id=cur.id;turnRing.position.set(tgt.x,MY+.015,tgt.z)}else turnRing.position.lerp(new THREE.Vector3(tgt.x,MY+.015,tgt.z),.2);
+  const k=1+Math.sin(t*4)*.035;turnRing.scale.set(k,k,1);turnRing.children[1].material.opacity=.2+Math.sin(t*4)*.1}
+function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);animTurnRing(t);
   if(myGlows.length){const k=.34+Math.sin(t*4)*.07;myGlows.forEach((g,j)=>{g.scale.set(k,k,1);g.position.y=BOARD_Y+.3+Math.sin(t*3+j)*.04});glowMat().opacity=.8+Math.sin(t*4)*.2}
   for(const d of dice){const a=d.anim;if(!a)continue;a.t=Math.min(1,a.t+dt/.85);const e=1-Math.pow(1-a.t,3);
     d.outer.position.lerpVectors(a.from,a.to,e);d.outer.position.y=a.to.y+(1-a.t)*1.1*Math.abs(Math.sin(a.t*Math.PI*2.5))+(1-e)*.3;
@@ -1327,7 +1343,7 @@ function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);
 const DEN=[1000,5000,10000,50000,100000,500000],DENC={1000:'#eef1f4',5000:'#ffc2d6',10000:'#b9f0c2',50000:'#a5d8ff',100000:'#ffe066',500000:'#ffb38a'};
 const DEN_START={1000:8,5000:10,10000:10,50000:0,100000:8,500000:2},START_SUM=1958000,MY=1.895,BANK_POS=new THREE.Vector3(0,BOARD_Y+.15,0);
 let wal={},walHide={},walRound=-1,mFly=[];const mTab=new Map(),billMats={},deedMats={},cntTex={};
-const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.26,.008,.35);
+const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.44,.008,.58);
 const denLbl=d=>d>=1000?d/1000+' MIL':d;
 function billMat(d){if(billMats[d])return billMats[d];
   const t=canvasTex(128,64,g=>{g.fillStyle=DENC[d];g.fillRect(0,0,128,64);g.strokeStyle='#0005';g.lineWidth=3;g.strokeRect(5,5,118,54);
@@ -1377,8 +1393,8 @@ function updateTable(){const M=S.m;syncWallets();
     // cartas: propriedades (hipotecadas viradas) + Habeas Corpus
     const own=BUYABLE.filter(i=>M.own[i]&&M.own[i].o===p.id),keys=[...own.map(i=>i+':'+(M.own[i].mort?1:'')),...Array(M.jcard[p.id]||0).fill('hc')],sig=keys.join();
     if(sig!==T.cardSig){T.cardSig=sig;while(T.cards.children.length)T.cards.remove(T.cards.children[0]);
-      const n=keys.length,sp=Math.min(.28,3.1/Math.max(1,n));
-      keys.forEach((k,j)=>{const m=new THREE.Mesh(cardGeo,deedMat(k));m.position.set((j-(n-1)/2)*sp,.004+j*.002,-.3);m.rotation.y=(Math.random()-.5)*.08;m.castShadow=true;T.cards.add(m)})}}}
+      const PR=7;keys.forEach((k,j)=>{const r=Math.floor(j/PR),c=j%PR,n=Math.min(PR,keys.length-r*PR),m=new THREE.Mesh(cardGeo,deedMat(k));
+        m.position.set((c-(n-1)/2)*.49,.004+c*.002,-.45-r*.66);m.rotation.y=(Math.random()-.5)*.08;m.castShadow=true;m.userData.k=k.split(':')[0];T.cards.add(m)})}}}
 // notas voando de um jogador pro outro (ou do/para o Banco, no meio do tabuleiro)
 function flyBills(fromId,toId,amt){const parts=decomp(amt);if(!parts.length)return;
   if(toId&&walHide[toId])parts.forEach(d=>walHide[toId][d]=(walHide[toId][d]||0)+1);
@@ -1409,6 +1425,8 @@ function buildMonoUI(){if(monoUIBuilt)return;monoUIBuilt=true;
     if(a==='min'){debtMin=true;render();return}if(a==='trade')return openTrade();
     if(a==='broke'&&!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar falência?';return}act({t:'m_'+a,i:+b.dataset.i})};
   $('mSq').onclick=e=>{if(e.target.closest('[data-x]'))$('mSq').classList.add('hide')};
+  const logMin=on=>{$('mLog').classList.toggle('min',on);$('mLogMin').textContent=on?'+':'–';$('mLogMin').title=on?'Mostrar':'Minimizar';localStorage.setItem('mLogMin',on?'1':'0')};
+  logMin(localStorage.getItem('mLogMin')==='1');$('mLogMin').onclick=e=>{e.stopPropagation();logMin(!$('mLog').classList.contains('min'))};
   canvas.addEventListener('click',onBoardClick);
 }
 // fila de popups (aparece pra todo mundo)
@@ -1420,6 +1438,8 @@ function nextPop(){const m=popQ.shift(),el=$('mCard');if(!m){popBusy=false;el.cl
   clearTimeout(nextPop.t);nextPop.t=setTimeout(nextPop,m.kind==='card'?3200:(popQ.length>1?1500:2300))}
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function onBoardClick(e){if(!S||S.game!=='mono'||S.phase!=='playing'||!boardG)return;mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+  const cards=[];for(const T of mTab.values())cards.push(...T.cards.children);const hc=ray.intersectObjects(cards)[0];
+  if(hc){const k=hc.object.userData.k;if(k==='hc'){$('mSq').innerHTML='<div class="sqHead" style="background:#c99700">⚖️ Habeas Corpus</div><div class="sqBody"><div>Sai da prisão sem pagar nada. Fica guardado até você precisar.</div><button data-x="1" style="margin-top:8px;width:100%">Fechar</button></div>';$('mSq').classList.remove('hide')}else showSq(+k);return}
   const h=ray.intersectObject(boardG.userData.plane)[0];if(!h)return;const bx=h.uv.x*13,by=(1-h.uv.y)*13;
   let best=null,bd=9;for(const s of SQ){const [x,y]=sqCenter(s.i),d=Math.max(Math.abs(x-bx)/(sideOf(s.i)%2===1?2:sideOf(s.i)<0?2:1),Math.abs(y-by)/(sideOf(s.i)%2===0?2:sideOf(s.i)<0?2:1));if(d<bd){bd=d;best=s}}
   if(best&&bd<=.5)showSq(best.i)}
@@ -1456,7 +1476,7 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
     if(M.stage==='roll')b+=btn('🎲 Jogar dados','roll',myCash<0,'acc big');
     if(M.stage==='pay'&&M.due)b+=btn(`💸 Pagar ${money(M.due.amt)}`,'pay',myCash<M.due.amt,'acc big');
     if(M.stage==='roll'&&M.jail[myId]&&M.jcard[myId])b+=btn('⚖️ Usar Habeas Corpus','jcard');
-  }else{info=`Vez de <b>${esc(cur?cur.name:'')}</b>${M.stage==='buy'?' — escolhendo o que comprar…':M.stage==='moving'?' — andando…':M.stage==='debt'?' — está devendo e precisa pagar':M.stage==='pay'&&M.due?` — precisa pagar ${money(M.due.amt)}`:M.jail[cur&&cur.id]?' 🔒 (preso)':''}`;if(myCash<0)info+=`<br>⚠️ Você está devendo ${money(-myCash)}!`}
+  }else if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}!`;
   if(me&&me.alive){if(tradeUnlocked(myId))b+=btn('🤝 Propor acordo','trade',!!M.trade);if(inDebt(myId))b+=btn('💀 Declarar falência','broke',false,'bad')}
   // caixa de decisões quando está devendo (prestes a falir)
   const debt=!!(me&&me.alive&&inDebt(myId));if(!debt)debtMin=false;
@@ -1471,7 +1491,6 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
       <div class="row" style="margin-top:10px;flex-wrap:wrap">${tradeUnlocked(myId)?btn('🤝 Propor acordo a '+esc(pname(D.to)),'trade',!!M.trade,'acc'):''}${btn('💀 Declarar falência','broke',false,'bad')}</div>`);
     $('mDebt').classList.remove('hide')}else $('mDebt').classList.add('hide');
   if(debt&&debtMin)b+=btn('⚠️ Opções da dívida','debt',false,'acc');
-  if(isHost)b+=btn('🏁 Encerrar jogo','finish',false,'ghost small');
   // janela de compra (só pra quem está jogando)
   if(mine&&M.stage==='buy'&&M.opts.length){
     const opts=M.opts.filter(o=>o.k==='buy'||canBuildAt(myId,o.i)),key=o=>o.k+o.i,cost=o=>o.k==='buy'?SQ[o.i].price:HC[SQ[o.i].g];
@@ -1484,7 +1503,7 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
       `<button data-a="skip" class="no">Não comprar nada</button></div></div>`);$('mBuy').classList.remove('hide')}
   else $('mBuy').classList.add('hide');
   if(!tradeUnlocked(myId)&&$('mBtns').querySelector)0;
-  setH('mInfo',info);setH('mBtns',b);
+  setH('mInfo',info);setH('mBtns',b);$('mBar').classList.toggle('hide',!info&&!b);
   // minhas propriedades
   const mine2=BUYABLE.filter(i=>ownerOf(i)===myId);
   let side=`<button data-a="toggle" class="sideT">🏠 Minhas propriedades (${mine2.length}) · ${money(myCash)}</button><div class="sideL">`;
@@ -1500,7 +1519,7 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
     setH('mOffer',T.to===myId?`<b>🤝 ${esc(pname(T.from))} propõe um acordo</b><div>Ele te deve <b>${money(T.debt)}</b> de aluguel e oferece no lugar:</div><div style="margin:4px 0"><b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Aceitando, a dívida fica quitada.</div><div class="row" style="margin-top:8px">${btn('✅ Aceitar','accept',false,'acc')}${btn('❌ Recusar','reject')}</div>`
       :`<b>🤝 Acordo enviado para ${esc(pname(T.to))}</b><div>Pela dívida de ${money(T.debt)} você oferece: <b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Esperando a resposta…</div><div style="margin-top:6px">${btn('Cancelar','reject')}</div>`);
     el.classList.remove('hide')}else el.classList.add('hide');
-  setH('mLog',M.log.slice(0,6).map(esc).join('<br>'));
+  setH('mLogB',M.log.slice(0,6).map(esc).join('<br>'));
   const turnKey=S.round+':'+S.turn+':'+M.stage;if(turnKey!==renderMono.k){if(mine&&M.stage==='roll'&&renderMono.k&&!renderMono.k.endsWith(':roll'))sfx.turn();renderMono.k=turnKey}
 }
 // acordo pela dívida de aluguel: você oferece propriedades e/ou dinheiro ao dono do terreno no lugar do aluguel
@@ -1674,7 +1693,7 @@ function renderUno(){const U=S.u;if(!U)return;buildUnoUI();ensureUno();updateUno
     const top=Math.random()<.5,left=Math.random()<.5,minY=top?m:H-bh-m-(innerWidth<innerHeight?270:250);
     const x=left?m+j():W-bw-m-j(),y=top?m+55+j():Math.max(m,minY-j());
     ub.style.left=Math.max(0,Math.min(W-bw,x))+'px';ub.style.top=Math.max(0,Math.min(H-bh,y))+'px';ub.style.right=ub.style.bottom='auto'}
-  if(isHost)b+=`<button data-a="finish" class="ghost small">🏁 Encerrar</button>`;
+
   setH('uBtns',b);
   setH('uHand',hand.map((c,i)=>{const ok=mine&&uCanPlay(c)&&(U.drawn===null||U.drawn===i);return`<img class="uc ${ok?'ok':'no'}" data-i="${i}" src="${uURL(c)}" title="${uName(c)}">`}).join(''));
   setH('uLog',U.log.slice(0,6).map(esc).join('<br>'));
