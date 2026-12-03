@@ -115,6 +115,8 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 @media (max-width:700px){#uLog{display:none}.uc{width:58px}}
 #mBuy{left:50%;bottom:120px;transform:translateX(-50%);width:min(700px,96vw);background:#fff;border:3px solid #ff9f1c;border-radius:16px;padding:12px;color:var(--txt);box-shadow:0 10px 36px #0006;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 140px);overflow:auto}
 .buyWrap{display:flex;gap:12px;align-items:flex-start}.buyOpts{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.deed.empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#6b7299;font-size:14px;min-height:150px;background:#f6f7fc;border-style:dashed}
+#mBuy button.on{outline:3px solid #ff9f1c;background:#fff4e0}#mBuy .buyB{width:100%;justify-content:center;margin-top:10px;background:#2fcf7f;color:#fff;font-weight:700;font-size:15px}#mBuy .buyB:disabled{background:#aab}
 .deed{flex:0 0 230px;border-radius:12px;overflow:hidden;border:2px solid #e3e6f3;background:#fff}.deed .sqHead{font-size:16px;padding:8px}.deed .sqBody{font-size:12.5px;padding:8px 10px}
 @media(max-width:620px){.buyWrap{flex-direction:column}.deed{flex:none;width:100%}}
 #mBuy button{display:flex;align-items:center;gap:8px;font-size:15px;padding:9px 12px;background:#eef2ff;color:var(--txt);text-align:left}#mBuy button i{width:10px;height:22px;border-radius:3px}#mBuy button b{margin-left:auto}#mBuy button small{color:#6b7299;font-weight:400}#mBuy button.no{background:#5a6390;color:#fff;justify-content:center}
@@ -140,6 +142,10 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 .mut{color:#6b7299;font-size:13px}.own{margin-top:8px;padding-top:6px;border-top:1px solid #eee}
 #mOffer{top:50%;right:10px;transform:translateY(-50%);width:min(290px,80vw);background:#fff;border:3px solid #ff9f1c;border-radius:14px;padding:12px;font-size:14px;color:var(--txt);box-shadow:0 8px 30px #0005}
 #mOffer button{font-size:14px;padding:8px 10px}
+#mDebt{left:50%;top:54%;transform:translate(-50%,-50%);width:min(560px,96vw);max-height:80vh;overflow:auto;background:#fff;border:3px solid #e03131;border-radius:16px;padding:12px 14px;color:var(--txt);box-shadow:0 12px 40px #0008;z-index:7;font-size:14px}
+.dTop{display:flex;align-items:center;justify-content:space-between}.dTop button{background:#5a6390;padding:4px 10px;font-size:13px}
+.dl{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eee;flex-wrap:wrap}.dl i{width:10px;height:26px;border-radius:3px}.dl span{flex:1;min-width:120px}.dl button{font-size:12.5px;padding:6px 9px;background:#eef2ff;color:var(--txt)}.dl button.sv{background:#2f9e44;color:#fff}
+#mDebt .row{display:flex;gap:6px;justify-content:center}#mDebt .row button{font-size:14px;padding:9px 14px}#mDebt .bad{background:var(--bad)}#mDebt .acc{background:#ff9f1c}
 #mTrade{inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:8}
 #mTrade .panel{width:min(620px,96vw);max-height:92vh;overflow:auto}
 .tcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.tcols>div{background:#f3f5fc;border-radius:12px;padding:8px;max-height:46vh;overflow:auto}
@@ -165,7 +171,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option></select></div><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
+<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -194,12 +200,12 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
     <details><summary>📜 Regras — Banco Imobiliário</summary>
       🎲 Jogue os dados e ande pelo tabuleiro. A vez passa sozinha 3 segundos depois da jogada.<br>
       🏠 Só compra o lugar onde parou. Casas: construa em qualquer propriedade sua por onde passou (ou onde parou) — uma opção por jogada.<br>
-      🧾 Aluguel e imposto: aparece o botão Pagar pra todo mundo ver. Sem dinheiro? Hipoteque, venda casas ou negocie. Parou no de alguém? Paga aluguel obrigatório. O 🏦 Banco cobra/paga sozinho.<br>
+      🧾 Aluguel e imposto: aparece o botão Pagar pra todo mundo ver. Sem dinheiro? Venda casas, empresas ou terrenos pro Banco, ou negocie. Parou no de alguém? Paga aluguel obrigatório. O 🏦 Banco cobra/paga sozinho.<br>
       💵 Edição de valores altos: cada um começa com 8 notas de R$ 1.000, 10 de R$ 5.000, 10 de R$ 10.000, 8 de R$ 100.000 e 2 de R$ 500.000 (R$ 1.958.000). O dinheiro e as cartas de cada um ficam na mesa.<br>
       🏭 Companhias cobram o valor dos dados × o multiplicador: Ferroviária, Viação, Táxi Aéreo e Aviação × R$ 50.000; Navegação e Táxi × R$ 40.000.<br>
       🔒 Preso não recebe aluguel e só sai tirando dados iguais (3 tentativas) ou com Habeas Corpus.<br>
       🏘️ Com o grupo de cor completo você constrói casas (até 4) e depois hotel, sempre de forma equilibrada.<br>
-      💳 Sem dinheiro? Venda construções, hipoteque ou negocie. Sem saída = falência.<br>
+      💳 Devendo? Aparece uma caixa com as opções: vender casas (metade do valor), vender empresas ou o terreno inteiro pro Banco (metade do preço; terreno só depois de vender as casas dele), propor acordo ou falir.<br>
       🤝 Caiu no terreno de alguém e não quer (ou não pode) pagar o aluguel? Proponha um acordo ao dono: se ele aceitar suas propriedades/dinheiro, a dívida fica quitada.<br>
       🏆 Ganha o último que não falir (ou o mais rico, se o dono encerrar o jogo).
     </details>
@@ -275,6 +281,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
   <div id="mBuy" class="hide"></div>
   <div id="mSq" class="hide"></div>
   <div id="mTrade" class="hide"></div>
+  <div id="mDebt" class="hide"></div>
 </div>
 
 <div id="uno" class="ui hide">
@@ -666,8 +673,10 @@ function loop(now){
   const MONO=S&&S.game==='mono',UNO=S&&S.game==='uno',BGP=!!(S&&isBG(S.game)&&S.b);
   if(UNO&&S.phase==='playing'){const c=chars.get(myId)||chars.get(S.players[0].id);const a=c?c.angle:0;const d=(TABLE_R+3.4)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,7.2*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.9,1.6,Math.sin(a)*.9)}
   else
-  if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+3.6)*far;
-    if(camMode==='top'){wantPos=new THREE.Vector3(0,16*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,12*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*2.6,1.9,Math.sin(a)*2.6)}}
+  if(MONO&&S.phase==='playing'){const cur=S.players[S.turn],c=cur&&chars.get(cur.id);const a=c?c.angle:t*.1;const d=(TABLE_R+2.2)*far;
+    const meC=chars.get(myId);
+    if(camMode==='fp'&&meC){const b=meC.angle,r=TABLE_R+1.8;wantPos=new THREE.Vector3(Math.cos(b)*r,BOARD_Y+4*far,Math.sin(b)*r);wantLook=new THREE.Vector3(Math.cos(b)*3.3,BOARD_Y,Math.sin(b)*3.3)}
+    else if(camMode==='top'){wantPos=new THREE.Vector3(0,16*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,10.5*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*1.9,1.9,Math.sin(a)*1.9)}}
   else if(BGP&&S.phase!=='lobby'){const a=bgCamAngle(),nv=S.game==='naval',d=(TABLE_R+(nv?3.2:3))*far;wantPos=new THREE.Vector3(Math.cos(a)*d,(nv?11.4:10.2)*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.8,1.9,Math.sin(a)*.8)}
   else if(S&&S.phase==='playing'&&camMode==='auto'){const cur=S.players[S.turn];const c=cur&&chars.get(cur.id);
     if(c){const P=c.obj.position,a=c.angle,d=4.2*far;wantPos=new THREE.Vector3(P.x-Math.cos(a)*d,3.7,P.z-Math.sin(a)*d);wantLook=new THREE.Vector3(P.x,2.05,P.z)}}
@@ -675,6 +684,8 @@ function loop(now){
   if(!wantPos){const a=t*.12;const d=(TABLE_R+8)*far;wantPos=new THREE.Vector3(Math.cos(a)*d,8,Math.sin(a)*d);wantLook=new THREE.Vector3(0,1.6,0)}
   if(camMode==='top'&&S&&S.phase==='playing'&&!MONO&&!BGP){wantPos=new THREE.Vector3(0,(TABLE_R+9)*far,(TABLE_R+5)*far);wantLook=new THREE.Vector3(0,1.4,0)}
   camPos.lerp(wantPos,1-Math.pow(.04,dt));camLook.lerp(wantLook,1-Math.pow(.04,dt));camera.position.copy(camPos);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*.9)}camera.lookAt(camLook);
+  {const fpOn=MONO&&camMode==='fp'&&S.phase==='playing',mc=chars.get(myId);if(mc){if(fpOn){mc.obj.visible=false;mc.fpHid=1}else if(mc.fpHid){mc.obj.visible=true;mc.fpHid=0}}}
+  $('camFP').hidden=!MONO;if(!MONO&&camMode==='fp'){camMode='auto';$('camSel').value='auto'}
   // placa da letra
   letterSign.position.set(0,2.55+Math.sin(t*2)*.12,0);letterSign.visible=!(MONO||UNO||BGP||editing||(S&&S.phase==='playing'&&camMode==='auto'));letterSign.rotation.y=t*.8;
   // personagens
@@ -1066,7 +1077,9 @@ function canBuildAt(id,i){const s=SQ[i],o=S.m.own[i];return !!(o&&o.o===id&&s.t=
 function canBuild(id,i){return canBuildAt(id,i)&&S.m.cash[id]>=HC[SQ[i].g]}
 function inDebt(id){const M=S.m;return M.cash[id]<0||(M.stage==='pay'&&M.due&&M.due.id===id&&M.cash[id]<M.due.amt)}
 function canSell(id,i){const s=SQ[i],o=S.m.own[i];return !!(o&&o.o===id&&s.t==='prop'&&o.h>0)}
-function canMortgage(id,i){const o=S.m.own[i];return o&&o.o===id&&!o.mort&&!(o.h>0)&&inDebt(id)}
+// devendo: vende terreno/empresa pro Banco (só sem casas nele) pela metade do preço
+function canSellProp(id,i){const o=S.m.own[i];return !!(o&&o.o===id&&!(o.h>0)&&inDebt(id))}
+const sellVal=i=>SQ[i].price/2;
 const unmortCost=i=>Math.ceil(SQ[i].price*11/20/K)*K;
 function canUnmortgage(id,i){const o=S.m.own[i];return o&&o.o===id&&o.mort&&S.m.cash[id]>=unmortCost(i)}
 function pctOwned(){return Math.round(BUYABLE.filter(i=>S.m.own[i]).length/BUYABLE.length*100)}
@@ -1084,7 +1097,7 @@ function mlog(t){S.m.log.unshift(t);S.m.log=S.m.log.slice(0,40)}
 function pop(ic,txt,kind){mlog(ic+' '+txt);fx({k:'pop',ic,txt,kind:kind||''})}
 function bank(id,d){S.m.cash[id]+=d;fx({k:'money',id,d})}
 function payTo(from,to,amt){S.m.cash[from]-=amt;S.m.cash[to]+=amt;fx({k:'money',id:from,d:-amt,peer:to});fx({k:'money',id:to,d:amt,peer:from})}
-function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, hipoteque ou negocie.`,'bad')}
+function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, empresas ou terrenos pro Banco.`,'bad')}
 function monoStart(){
   const start=+$('sMoney').value,unlock=0;
   S.players.sort(()=>Math.random()-.5);
@@ -1183,7 +1196,7 @@ function monoAction(m){
     case'm_build_old':if(!canBuild(p.id,sq)||M.stage==='moving')return;{const s=SQ[sq],hotel=M.own[sq].h===4;bank(p.id,-HC[s.g]);M.own[sq].h++;fx({k:'build',id:p.id,i:sq});
       pop(hotel?'🏨':'🏠',`${p.name} construiu ${hotel?'um hotel':'uma casa'} em ${s.n} (${money(HC[s.g])})`,'good')}break;
     case'm_sell':if(!canSell(p.id,sq)||M.stage==='moving')return;M.own[sq].h--;bank(p.id,HC[SQ[sq].g]/2);pop('🔨',`${p.name} vendeu uma construção em ${SQ[sq].n} por ${money(HC[SQ[sq].g]/2)}`);break;
-    case'm_mort':if(!canMortgage(p.id,sq)||M.stage==='moving')return;M.own[sq].mort=true;bank(p.id,SQ[sq].price/2);pop('🏦',`${p.name} hipotecou ${SQ[sq].n} e recebeu ${money(SQ[sq].price/2)}`);break;
+    case'm_sellprop':if(!canSellProp(p.id,sq)||M.stage==='moving')return;{const s=SQ[sq],v=sellVal(sq);delete M.own[sq];bank(p.id,v);pop('🏦',`${p.name} vendeu ${s.t==='co'?'a empresa ':'o terreno '}${s.n} para o Banco por ${money(v)}`)}break;
     case'm_unmort':if(!canUnmortgage(p.id,sq)||M.stage==='moving')return;M.own[sq].mort=false;bank(p.id,-unmortCost(sq));pop('🏦',`${p.name} resgatou ${SQ[sq].n} por ${money(unmortCost(sq))}`);break;
     case'm_broke':if(!inDebt(p.id)||(M.stage==='moving'&&isCur))return;M.due=null;bankrupt(p);break;
     // acordo: só quem caiu no terreno de alguém e deve o aluguel; oferece propriedades/dinheiro ao dono no lugar do aluguel
@@ -1218,9 +1231,9 @@ const INNER=[[0,-1],[1,0],[0,1],[-1,0]];
 function b2w(x,y,h=0){return new THREE.Vector3((x-6.5)*U,BOARD_Y+h,(y-6.5)*U)}
 function wrapText(g,t,w){const words=t.split(' '),lines=[];let l='';for(const x of words){const tt=l?l+' '+x:x;if(g.measureText(tt).width>w&&l){lines.push(l);l=x}else l=tt}lines.push(l);return lines}
 function drawBoardTex(){const P=2048/13,c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');
-  g.fillStyle='#d8f0dc';g.fillRect(0,0,2048,2048);
-  g.fillStyle='#cfe9d3';g.fillRect(2*P,2*P,9*P,9*P);
-  g.lineWidth=3;g.strokeStyle='#1d2b1f';
+  g.fillStyle='#b3dcbd';g.fillRect(0,0,2048,2048);
+  g.fillStyle='#bfe4c8';g.fillRect(2*P,2*P,9*P,9*P);
+  g.lineWidth=5;g.strokeStyle='#111';
   g.textAlign='center';g.textBaseline='middle';
   for(const s of SQ){const [cx,cy]=sqCenter(s.i),sd=sideOf(s.i);g.save();g.translate(cx*P,cy*P);
     if(sd<0){g.strokeRect(-P,-P,2*P,2*P);g.fillStyle='#1d2b1f';
@@ -1230,32 +1243,37 @@ function drawBoardTex(){const P=2048/13,c=document.createElement('canvas');c.wid
     g.rotate([0,Math.PI/2,Math.PI,-Math.PI/2][sd]);
     g.strokeRect(-P/2,-P,P,2*P);
     if(s.t==='prop'){g.fillStyle=GRP[s.g];g.fillRect(-P/2,-P,P,.45*P);g.strokeRect(-P/2,-P,P,.45*P)}
-    g.fillStyle='#1d2b1f';g.font='bold 22px Fredoka, sans-serif';
-    const lines=wrapText(g,s.n.toUpperCase(),P-14);lines.forEach((l,k)=>g.fillText(l,0,-.3*P+k*26));
+    g.fillStyle='#111';g.font='bold 25px Fredoka, sans-serif';
+    const lines=wrapText(g,s.n.toUpperCase(),P-12);lines.forEach((l,k)=>g.fillText(l,0,-.3*P+k*28));
     const em=s.t==='co'?s.ic:{card:'❓',tax:'💰'}[s.t];
     if(em){g.font='54px sans-serif';g.fillText(em,0,.3*P)}
-    if(s.price){g.font='bold 21px Fredoka, sans-serif';g.fillText(money(s.price),0,.78*P)}
+    if(s.price){g.fillStyle='#111';g.font='bold 22px Fredoka, sans-serif';g.fillText(money(s.price),0,.78*P)}
     if(s.t==='co'){g.font='bold 19px Fredoka, sans-serif';g.fillStyle='#c92a2a';g.fillText('dados × '+s.mult/K+' mil',0,.56*P)}
     g.restore()}
+  g.lineWidth=14;g.strokeRect(7,7,2034,2034);g.lineWidth=8;g.strokeRect(2*P,2*P,9*P,9*P);
   g.save();g.translate(1024,1024);g.rotate(-Math.PI/4);g.fillStyle='#c92a2a';g.font='bold 120px Fredoka, sans-serif';g.fillText('IMPÉRIO',0,-70);g.fillStyle='#1d2b1f';g.font='bold 86px Fredoka, sans-serif';g.fillText('IMOBILIÁRIO',0,50);g.restore();
   g.save();g.translate(1024+330,1024+330);g.rotate(-Math.PI/4);g.fillStyle='#ffe066';g.fillRect(-150,-90,300,180);g.strokeRect(-150,-90,300,180);g.fillStyle='#1d2b1f';g.font='bold 34px Fredoka, sans-serif';g.fillText('SORTE OU',0,-20);g.fillText('REVÉS ❓',0,25);g.restore();
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
 function pipTex(n){return canvasTex(64,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#c92a2a';const P={1:[[32,32]],2:[[18,18],[46,46]],3:[[16,16],[32,32],[48,48]],4:[[18,18],[46,18],[18,46],[46,46]],5:[[16,16],[48,16],[32,32],[16,48],[48,48]],6:[[18,14],[46,14],[18,32],[46,32],[18,50],[46,50]]}[n];P.forEach(([x,y])=>{g.beginPath();g.arc(x,y,6.5,0,7);g.fill()})})}
 const DFACE={1:[0,0],6:[Math.PI,0],2:[-Math.PI/2,0],5:[Math.PI/2,0],3:[0,Math.PI/2],4:[0,-Math.PI/2]};
 function ensureBoard(){if(boardG)return;boardG=new THREE.Group();scene.add(boardG);
-  const base=box(BW+.16,.03,BW+.16,lam('#24402a'));base.position.y=BOARD_Y-.011;base.castShadow=false;boardG.add(base);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(BW,BW),new THREE.MeshLambertMaterial({map:drawBoardTex()}));pl.rotation.x=-Math.PI/2;pl.position.y=BOARD_Y+.012;pl.material.polygonOffset=true;pl.material.polygonOffsetFactor=-1;pl.receiveShadow=true;boardG.add(pl);boardG.userData.plane=pl;
+  const base=box(BW+.34,.035,BW+.34,lam('#1f4fbf'));base.position.y=BOARD_Y-.011;base.castShadow=false;boardG.add(base);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(BW,BW),new THREE.MeshLambertMaterial({map:drawBoardTex()}));pl.rotation.x=-Math.PI/2;pl.position.y=BOARD_Y+.012;pl.material.color.setScalar(.72);pl.material.polygonOffset=true;pl.material.polygonOffsetFactor=-1;pl.receiveShadow=true;boardG.add(pl);boardG.userData.plane=pl;
   dynG=new THREE.Group();boardG.add(dynG);
   const mats=[3,4,1,6,2,5].map(n=>new THREE.MeshLambertMaterial({map:pipTex(n)}));
   for(let k=0;k<2;k++){const outer=new THREE.Group(),d=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,.34),mats);d.castShadow=true;outer.add(d);outer.position.set(k?.3:-.3,BOARD_Y+.17,1.2);boardG.add(outer);dice.push({outer,d,anim:null})}}
 function makeToken(color){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color});
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.06,16),m);b.position.y=.03;g.add(b);
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.11,.24,16),m);c.position.y=.18;g.add(c);
-  const h=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),m);h.position.y=.34;g.add(h);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(.175,.185,.035,20),lam('#111'));ring.position.y=.017;g.add(ring);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.06,16),m);b.position.y=.05;g.add(b);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.11,.24,16),m);c.position.y=.2;g.add(c);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),m);h.position.y=.36;g.add(h);
+  const hr=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,6,20),lam('#111'));hr.rotation.x=Math.PI/2;hr.position.y=.36;g.add(hr);
   g.traverse(o=>{o.castShadow=true});return g}
 const TOFF=[[-.12,-.15],[.12,-.15],[-.12,.15],[.12,.15],[0,0],[-.12,0],[.12,0],[0,-.3]];
 function tokenSpot(i,k){const [x,y]=sqCenter(i);const v=b2w(x,y);const o=TOFF[k%8];v.x+=o[0];v.z+=o[1];return v}
-let lastMvSeq=-1,lastRoll=-1,lastCard=-1,boardSig='';
+let lastMvSeq=-1,lastRoll=-1,lastCard=-1,boardSig='';const myGlows=[];let _glowM=null;
+function glowMat(){if(!_glowM){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,'#fff59a');gr.addColorStop(.6,'#ffd43b88');gr.addColorStop(1,'#ffd43b00');g.fillStyle=gr;g.fillRect(0,0,64,64);
+  _glowM=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})}return _glowM}
 function updateBoard(){const M=S.m;boardG.visible=true;
   // peças
   const ids=new Set(S.players.map(p=>p.id));
@@ -1267,11 +1285,15 @@ function updateBoard(){const M=S.m;boardG.visible=true;
       if(M.mv.walk){let j=t.sq;const path=[];while(j!==M.mv.to&&path.length<40){j=(j+1)%40;path.push(j)}t.path=path}else{t.path=[];t.sq=M.mv.to;t.mesh.position.copy(tokenSpot(t.sq,k))}}
     else if(!t.path.length&&t.sq!==M.pos[p.id]){t.sq=M.pos[p.id];t.mesh.position.copy(tokenSpot(t.sq,k))}});
   // casas, hotéis e donos
-  const sig=JSON.stringify(M.own)+S.players.map(p=>p.token).join();
-  if(sig!==boardSig){boardSig=sig;while(dynG.children.length)dynG.remove(dynG.children[0]);
+  const sig=JSON.stringify(M.own)+S.players.map(p=>p.token).join()+myId;
+  if(sig!==boardSig){boardSig=sig;while(dynG.children.length)dynG.remove(dynG.children[0]);myGlows.length=0;
     for(const i of BUYABLE){const o=M.own[i];if(!o)continue;const [x,y]=sqCenter(i),sd=sideOf(i),[ix,iy]=INNER[sd],ax=-iy,ay=ix;
       const owner=S.players.find(p=>p.id===o.o);
-      const pl=box(.36,.03,.12,lam(o.mort?'#999':(owner&&owner.token)||'#888'));pl.position.copy(b2w(x-ix*.82,y-iy*.82,.015));pl.rotation.y=sd%2?Math.PI/2:0;dynG.add(pl);
+      const col=o.mort?'#999':(owner&&owner.token)||'#888',ry=sd%2?Math.PI/2:0;
+      const tint=new THREE.Mesh(new THREE.BoxGeometry(U*.9,.004,U*1.42),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.42,depthWrite:false}));tint.position.copy(b2w(x-ix*.27,y-iy*.27,.016));tint.rotation.y=ry;dynG.add(tint);
+      const fr=box(.5,.04,.2,lam('#111'));fr.position.copy(b2w(x-ix*.8,y-iy*.8,.02));fr.rotation.y=ry;dynG.add(fr);
+      const pl=box(.43,.05,.13,lam(col));pl.position.copy(b2w(x-ix*.8,y-iy*.8,.027));pl.rotation.y=ry;dynG.add(pl);
+      if(o.o===myId){const gl=new THREE.Sprite(glowMat());gl.position.copy(b2w(x,y,.32));gl.renderOrder=6;dynG.add(gl);myGlows.push(gl)}
       if(SQ[i].t==='prop'&&o.h){const bx=x+ix*.775,by=y+iy*.775;
         if(o.h===5){const h=box(.3,.18,.16,lam('#e03131'));h.position.copy(b2w(bx,by,.09));h.rotation.y=sd%2?Math.PI/2:0;dynG.add(h)}
         else for(let k=0;k<o.h;k++){const off=(k-(o.h-1)/2)*.24;const h=box(.11,.11,.11,lam('#2f9e44'));h.position.copy(b2w(bx+ax*off,by+ay*off,.055));dynG.add(h);
@@ -1285,6 +1307,7 @@ function throwDice(vals,p){const c=p&&chars.get(p.id);const from=c?c.obj.positio
   dice.forEach((d,k)=>{const to=new THREE.Vector3((Math.random()-.5)*1.6+(k?.35:-.35),BOARD_Y+.17,(Math.random()-.5)*1.6);
     d.anim={t:0,from:from.clone().add(new THREE.Vector3(k*.3,0,0)),to,v:vals[k],yaw:Math.random()*6,sx:(2+Math.random()*3|0)*Math.PI*2,sz:(2+Math.random()*3|0)*Math.PI*2}});sfx.dice()}
 function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);
+  if(myGlows.length){const k=.34+Math.sin(t*4)*.07;myGlows.forEach((g,j)=>{g.scale.set(k,k,1);g.position.y=BOARD_Y+.3+Math.sin(t*3+j)*.04});glowMat().opacity=.8+Math.sin(t*4)*.2}
   for(const d of dice){const a=d.anim;if(!a)continue;a.t=Math.min(1,a.t+dt/.85);const e=1-Math.pow(1-a.t,3);
     d.outer.position.lerpVectors(a.from,a.to,e);d.outer.position.y=a.to.y+(1-a.t)*1.1*Math.abs(Math.sin(a.t*Math.PI*2.5))+(1-e)*.3;
     const f=DFACE[a.v];d.outer.rotation.set(0,a.yaw*(1-e)+a.yaw,0);d.d.rotation.set(f[0]+a.sx*(1-e),0,f[1]+a.sz*(1-e));if(a.t>=1)d.anim=null}
@@ -1367,14 +1390,17 @@ function walFx(m){if(!S||!S.m||!boardG||!wal[m.id])return;const amt=Math.abs(m.d
   updateTable()}
 
 // ---------- interface ----------
-let monoUIBuilt=false;
+let monoUIBuilt=false,debtMin=false;const buySel={seq:-1,k:null};
 function buildMonoUI(){if(monoUIBuilt)return;monoUIBuilt=true;
   $('mBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
-    if(a==='trade'){if(b.disabled)return;return openTrade()}if(a==='broke'||a==='finish'){if(!b.dataset.c){b.dataset.c=1;b.textContent=a==='broke'?'Confirmar falência?':'Encerrar mesmo?';return}}act({t:'m_'+a})};
+    if(a==='trade'){if(b.disabled)return;return openTrade()}if(a==='debt'){debtMin=false;render();return}if(a==='broke'||a==='finish'){if(!b.dataset.c){b.dataset.c=1;b.textContent=a==='broke'?'Confirmar falência?':'Encerrar mesmo?';return}}act({t:'m_'+a})};
   $('mSide').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='toggle'){$('mSide').classList.toggle('open');return}act({t:'m_'+b.dataset.a,i:+b.dataset.i})};
   $('mOffer').onclick=e=>{const b=e.target.closest('button');if(b)act({t:'m_'+b.dataset.a})};
   $('mCard').onclick=()=>{clearTimeout(nextPop.t);nextPop()};
-  $('mBuy').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act({t:'m_'+b.dataset.a,i:+b.dataset.i})};
+  $('mBuy').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.v){buySel.k=b.dataset.v;render();return}act({t:'m_'+b.dataset.a,i:+b.dataset.i})};
+  $('mDebt').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
+    if(a==='min'){debtMin=true;render();return}if(a==='trade')return openTrade();
+    if(a==='broke'&&!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar falência?';return}act({t:'m_'+a,i:+b.dataset.i})};
   $('mSq').onclick=e=>{if(e.target.closest('[data-x]'))$('mSq').classList.add('hide')};
   canvas.addEventListener('click',onBoardClick);
 }
@@ -1393,8 +1419,8 @@ function onBoardClick(e){if(!S||S.game!=='mono'||S.phase!=='playing'||!boardG)re
 const sqHead=s=>`<div class="sqHead" style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}">${s.ic?s.ic+' ':''}${esc(s.n)}</div>`;
 // texto da carta (escritura): preço, aluguéis, casa e hipoteca
 function sqInfo(i){const s=SQ[i];let h='';
-  if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Hipoteca: ${money(s.price/2)}</div>`}
-  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${money(s.mult)}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Hipoteca: ${money(s.price/2)}</div>`;
+  if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Banco compra de volta por ${money(s.price/2)}</div>`}
+  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${money(s.mult)}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Banco compra de volta por ${money(s.price/2)}</div>`;
   else if(s.t==='tax')h+=`<div>Pague <b>${money(s.price)}</b> ao Banco.</div>`;
   else if(s.t==='card')h+='<div>Puxe uma carta de Sorte ou Revés.</div>';
   else if(s.t==='go')h+=`<div>Receba ${money(GO_PAY)} sempre que passar aqui.</div>`;
@@ -1414,10 +1440,10 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
   let info='',b='';
   if(!me||!me.alive)info=me?'Você faliu 💀 — acompanhe a partida':'Assistindo';
   else if(mine){
-    if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}. Venda casas, hipoteque ou negocie — a vez só passa quando ficar positivo.`;
+    if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}. Venda casas, empresas ou terrenos pro Banco — a vez só passa quando ficar positivo.`;
     else if(M.stage==='roll')info=M.jail[myId]?`🔒 Você está preso (tentativa ${M.jail[myId]}/3). Tire dados iguais${M.jcard[myId]?' ou use o Habeas Corpus':''}.`:'Sua vez! Jogue os dados 🎲';
     else if(M.stage==='moving')info='Andando…';
-    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Hipoteque, venda casas, proponha um acordo${M.due.to?' a '+esc(pname(M.due.to)):''} ou declare falência.`;
+    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Venda casas, empresas ou terrenos pro Banco, proponha um acordo${M.due.to?' a '+esc(pname(M.due.to)):''} ou declare falência.`;
     else if(M.stage==='buy')info='Escolha o que comprar 👇';
     else info='Passando a vez…';
     if(M.stage==='roll')b+=btn('🎲 Jogar dados','roll',myCash<0,'acc big');
@@ -1425,12 +1451,29 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
     if(M.stage==='roll'&&M.jail[myId]&&M.jcard[myId])b+=btn('⚖️ Usar Habeas Corpus','jcard');
   }else{info=`Vez de <b>${esc(cur?cur.name:'')}</b>${M.stage==='buy'?' — escolhendo o que comprar…':M.stage==='moving'?' — andando…':M.stage==='debt'?' — está devendo e precisa pagar':M.stage==='pay'&&M.due?` — precisa pagar ${money(M.due.amt)}`:M.jail[cur&&cur.id]?' 🔒 (preso)':''}`;if(myCash<0)info+=`<br>⚠️ Você está devendo ${money(-myCash)}!`}
   if(me&&me.alive){if(tradeUnlocked(myId))b+=btn('🤝 Propor acordo','trade',!!M.trade);if(inDebt(myId))b+=btn('💀 Declarar falência','broke',false,'bad')}
+  // caixa de decisões quando está devendo (prestes a falir)
+  const debt=!!(me&&me.alive&&inDebt(myId));if(!debt)debtMin=false;
+  if(debt&&!debtMin&&$('mTrade').classList.contains('hide')){const D=M.stage==='pay'&&M.due&&M.due.id===myId?M.due:null,need=D?D.amt-myCash:-myCash;
+    const rows=BUYABLE.filter(i=>ownerOf(i)===myId).map(i=>{const s=SQ[i],o=M.own[i];let bt='';
+      if(s.t==='prop'&&o.h>0)bt+=`<button data-a="sell" data-i="${i}" class="sv">${o.h===5?'🏨 Vender hotel':'🏠 Vender 1 casa'} +${money(HC[s.g]/2)}</button>`;
+      bt+=`<button data-a="sellprop" data-i="${i}" ${o.h>0?'disabled title="Venda as casas desse terreno antes"':'class="sv"'}>🏦 Vender ${s.t==='co'?'empresa':'terreno'} +${money(sellVal(i))}</button>`;
+      return`<div class="dl"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i><span><b>${s.ic?s.ic+' ':''}${esc(s.n)}</b>${o.h?` <small>${o.h===5?'🏨':'🏠'.repeat(o.h)}</small>`:''}</span>${bt}</div>`}).join('')||'<div class="mut" style="padding:8px 0">Você não tem mais nada pra vender.</div>';
+    setH('mDebt',`<div class="dTop"><b style="font-size:19px">⚠️ Você está devendo!</b><button data-a="min">Minimizar</button></div>
+      <div style="margin:4px 0">${D?`Precisa pagar <b>${money(D.amt)}</b> ${D.to?'para '+esc(pname(D.to)):'ao Banco'} (${esc(D.why)}) e tem ${money(myCash)}.`:`Seu saldo está em <b class="neg">${money(myCash)}</b>.`} Faltam <b class="neg">${money(need)}</b>.</div>
+      <div class="mut" style="font-size:12px;margin-bottom:4px">Venda casas, empresas ou terrenos inteiros pro Banco até cobrir a dívida. O Banco paga metade do valor da casa e metade do preço do terreno/empresa. Terreno só pode ser vendido depois de vender as casas dele.</div>${rows}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">${tradeUnlocked(myId)?btn('🤝 Propor acordo a '+esc(pname(D.to)),'trade',!!M.trade,'acc'):''}${btn('💀 Declarar falência','broke',false,'bad')}</div>`);
+    $('mDebt').classList.remove('hide')}else $('mDebt').classList.add('hide');
+  if(debt&&debtMin)b+=btn('⚠️ Opções da dívida','debt',false,'acc');
   if(isHost)b+=btn('🏁 Encerrar jogo','finish',false,'ghost small');
   // janela de compra (só pra quem está jogando)
-  if(mine&&M.stage==='buy'&&M.opts.length){const here=M.pos[myId];
-    const ci=(M.opts.find(o=>o.k==='buy')||M.opts[0]).i;
-    setH('mBuy',`<div class="buyWrap"><div class="deed">${sqHead(SQ[ci])}<div class="sqBody">${sqInfo(ci)}${M.own[ci]?`<div class="own">Você tem: ${M.own[ci].h===5?'🏨 hotel':'🏠 '+M.own[ci].h+' casa(s)'}</div>`:''}</div></div><div class="buyOpts"><b style="font-size:18px">🏠 O que você quer comprar?</b><div class="mut">Escolha <b>só uma</b> opção: comprar o lugar onde parou, ou construir casa numa propriedade sua por onde passou.</div>`+
-      M.opts.map(o=>{const s=SQ[o.i],cost=o.k==='buy'?s.price:HC[s.g],hot=o.k==='house'&&M.own[o.i].h===4;if(o.k==='house'&&!canBuildAt(myId,o.i))return'';return`<button data-a="${o.k}" data-i="${o.i}" ${myCash<cost?'disabled':''}><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${o.k==='buy'?'🏷️ Comprar':hot?'🏨 Hotel em':'🏠 Casa em'} ${s.ic||''} ${esc(s.n)} <small>${o.k==='buy'?'(onde parou)':'('+M.own[o.i].h+' casas)'}</small><b>${money(cost)}</b></button>`}).join('')+
+  if(mine&&M.stage==='buy'&&M.opts.length){
+    const opts=M.opts.filter(o=>o.k==='buy'||canBuildAt(myId,o.i)),key=o=>o.k+o.i,cost=o=>o.k==='buy'?SQ[o.i].price:HC[SQ[o.i].g];
+    if(buySel.seq!==M.buySeq){buySel.seq=M.buySeq;buySel.k=opts.length===1?key(opts[0]):null}
+    const sel=opts.find(o=>key(o)===buySel.k),lbl=o=>o.k==='buy'?'🏷️ Comprar '+(SQ[o.i].t==='co'?'empresa':'terreno'):M.own[o.i].h===4?'🏨 Construir hotel':'🏠 Construir casa';
+    const deed=sel?`<div class="deed">${sqHead(SQ[sel.i])}<div class="sqBody">${sqInfo(sel.i)}${M.own[sel.i]?`<div class="own">Você tem: ${M.own[sel.i].h===5?'🏨 hotel':'🏠 '+M.own[sel.i].h+' casa(s)'}</div>`:''}<button data-a="${sel.k}" data-i="${sel.i}" class="buyB" ${myCash<cost(sel)?'disabled':''}>${lbl(sel)} · ${money(cost(sel))}</button></div></div>`
+      :'<div class="deed empty">👆 Toque no nome de uma propriedade pra ver a carta com os valores. Depois é só clicar em comprar.</div>';
+    setH('mBuy',`<div class="buyWrap">${deed}<div class="buyOpts"><b style="font-size:18px">🏠 O que você quer comprar?</b><div class="mut">Escolha <b>só uma</b> opção. Toque no nome pra ver a carta.</div>`+
+      opts.map(o=>{const s=SQ[o.i];return`<button data-v="${key(o)}" class="${key(o)===buySel.k?'on':''}"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${o.k==='buy'?'🏷️':'🏠'} ${s.ic||''} ${esc(s.n)} <small>${o.k==='buy'?'(onde parou)':'('+M.own[o.i].h+' casas)'}</small><b>${money(cost(o))}</b></button>`}).join('')+
       `<button data-a="skip" class="no">Não comprar nada</button></div></div>`);$('mBuy').classList.remove('hide')}
   else $('mBuy').classList.add('hide');
   if(!tradeUnlocked(myId)&&$('mBtns').querySelector)0;
@@ -1442,7 +1485,7 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
   for(const i of mine2){const s=SQ[i],o=M.own[i];
     side+=`<div class="pr"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i><span>${esc(s.n)}${o.h?` <small>${o.h===5?'🏨':'🏠'.repeat(o.h)}</small>`:''}${o.mort?' <small class="neg">hipotecada</small>':''}</span>`+
       (s.t==='prop'?`<button data-a="sell" data-i="${i}" title="Vender construção" ${canSell(myId,i)?'':'disabled'}>−</button>`:'')+
-      (o.mort?`<button data-a="unmort" data-i="${i}" title="Resgatar (${money(unmortCost(i))})" ${canUnmortgage(myId,i)?'':'disabled'}>Resgatar</button>`:inDebt(myId)?`<button data-a="mort" data-i="${i}" title="Hipotecar (+${money(s.price/2)})" ${canMortgage(myId,i)?'':'disabled'}>Hipotecar</button>`:'')+`</div>`}
+      (inDebt(myId)?`<button data-a="sellprop" data-i="${i}" title="Vender pro Banco (+${money(sellVal(i))})" ${canSellProp(myId,i)?'':'disabled'}>Vender</button>`:'')+`</div>`}
   side+='</div>';setH('mSide',side);
   // proposta pendente
   const T=M.trade,el=$('mOffer');
@@ -1996,19 +2039,19 @@ function botColor(h,skip){const n={r:0,g:0,b:0,y:0};h.forEach((c,i)=>{if(i!==ski
 // ---- Banco Imobiliário ----
 function botRaise(p){const M=S.m;
   const sell=BUYABLE.find(i=>canSell(p.id,i));if(sell!=null)return{t:'m_sell',i:sell};
-  const mort=BUYABLE.filter(i=>canMortgage(p.id,i)).sort((a,b)=>SQ[a].price-SQ[b].price)[0];if(mort!=null)return{t:'m_mort',i:mort};
+  const sp=BUYABLE.filter(i=>canSellProp(p.id,i)).sort((a,b)=>SQ[a].price-SQ[b].price)[0];if(sp!=null)return{t:'m_sellprop',i:sp};
   return{t:'m_broke'}}
 function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],res=[0,60,150,220][botLvl()]*K;
   const T=M.trade;if(T&&T.to===p.id){const val=o=>o.money+o.props.reduce((s,i)=>s+(M.own[i]&&M.own[i].mort?SQ[i].price/2:SQ[i].price),0);
     const good=val(T.give)>=(T.debt||0)*[0,.7,.85,1][botLvl()];return{t:good?'m_accept':'m_reject'}} // aceita se a oferta cobre (quase) a dívida
   if(M.stage==='moving')return null;
-  if(!cur){if(cash<0)return botRaise(p);return null}
+  if(cash<0)return botRaise(p); // devendo (até na própria vez): vende antes de qualquer coisa
+  if(!cur)return null;
   if(M.stage==='roll'){if(M.jail[p.id]&&M.jcard[p.id])return{t:'m_jcard'};return{t:'m_roll'}}
   if(M.stage==='pay'&&M.due){if(cash>=M.due.amt)return{t:'m_pay'};return botRaise(p)}
   if(M.stage==='debt'){if(cash<0)return botRaise(p);return null}
   if(M.stage==='buy'){const h=M.opts.find(o=>o.k==='house'&&canBuild(p.id,o.i)&&cash-HC[SQ[o.i].g]>=res);if(h)return{t:'m_house',i:h.i};
     const b=M.opts.find(o=>o.k==='buy'&&cash-SQ[o.i].price>=res*.6);if(b)return{t:'m_buy',i:b.i};return{t:'m_skip'}}
-  if(M.stage==='end'&&cash>600*K){const u=BUYABLE.find(i=>canUnmortgage(p.id,i)&&cash-unmortCost(i)>500*K);if(u!=null)return{t:'m_unmort',i:u}}
   return null}
 
 // ---- Dama ----
