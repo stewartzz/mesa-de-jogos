@@ -246,7 +246,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
         <div><label>Tempo</label><select id="sTime"><option value="10">10s</option><option value="15" selected>15s</option><option value="20">20s</option><option value="30">30s</option></select></div>
       </div>
       <button class="acc" style="width:100%" id="bStart">▶️ Começar</button>
-      <div class="row" style="margin-top:6px;gap:6px;align-items:end"><button id="bBotAdd" style="flex:1.3;background:#7c4dff">🤖 + Bot</button><button id="bBotDel" style="flex:1;background:#8a8fa8">➖ Bot</button><div style="flex:1"><label>Nível do bot</label><select id="sBot"><option value="1">Fácil</option><option value="2" selected>Médio</option><option value="3">Difícil</option></select></div></div>
+      <div id="botRow" class="row" style="margin-top:6px;gap:6px;align-items:end"><button id="bBotAdd" style="flex:1.3;background:#7c4dff">🤖 + Bot</button><button id="bBotDel" style="flex:1;background:#8a8fa8">➖ Bot</button><div style="flex:1"><label>Nível do bot</label><select id="sBot"><option value="1">Fácil</option><option value="2" selected>Médio</option><option value="3">Difícil</option></select></div></div>
       <button id="bRoster2" style="width:100%;margin-top:6px;background:#5a6390">👥 Gerenciar pessoas (jogar / assistir / remover)</button>
       <div class="msg" id="mDict" style="font-size:13px;color:#5a6390"></div>
     </div>
@@ -850,14 +850,14 @@ function hostAction(m){
     if(m.to==='watch'&&ip>=0){const p=S.players.splice(ip,1)[0];S.spec.push({id:p.id,name:p.name,skin:p.skin,late:false,bot:p.bot});changed();return}
     if(m.to==='play'&&is>=0&&S.players.length<8){const p=S.spec.splice(is,1)[0];S.players.push({id:p.id,name:p.name,skin:p.skin,lives:3,score:0,alive:true,bot:p.bot});changed();return}
     return}
-  if(m.t==='game'&&m.id===myId&&S.phase!=='playing'&&(m.g==='words'||m.g==='mono'||m.g==='uno'||isBG(m.g))){S.game=m.g;if(S.phase==='over')S.phase='lobby';promoteLate();changed();return}
+  if(m.t==='game'&&m.id===myId&&S.phase!=='playing'&&(m.g==='words'||m.g==='mono'||m.g==='uno'||isBG(m.g))){S.game=m.g;if(m.g==='words')S.players=S.players.filter(p=>!p.bot);if(S.phase==='over')S.phase='lobby';promoteLate();changed();return}
   if((m.t==='addbot'||m.t==='delbot')&&m.id===myId&&S.phase!=='playing'){if(m.t==='addbot')addBot();else delBot();changed();return}
   if(m.t==='lobby'&&m.id===myId&&S.phase==='over'){S.phase='lobby';promoteLate();changed();return}
   if(m.t&&m.t.startsWith('m_')){if(S.game==='mono')monoAction(m);return}
   if(m.t&&m.t.startsWith('u_')){if(S.game==='uno')unoAction(m);return}
   if(m.t&&m.t.startsWith('b_')){if(isBG(S.game))boardAction(m);return}
   if(m.t==='start'&&m.id===myId&&S.phase!=='playing'){
-    promoteLate();
+    promoteLate();if(S.game==='words')S.players=S.players.filter(p=>!p.bot);
     if(S.players.length<2)return;
     if(S.game==='mono'){monoStart();changed();return}
     if(S.game==='uno'){unoStart();changed();return}
@@ -1894,23 +1894,10 @@ const BOT_NAMES=['Bip-Bop','Chip','Robozão','Lata Velha','Ferrugem','Pixel','Pa
 const botLvl=()=>+(($('sBot')||{}).value||2); // 1 fácil, 2 médio, 3 difícil
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const botAct=(p,m)=>hostAction(Object.assign(m,{id:p.id}));
-function addBot(){if(S.phase==='playing'||S.players.length>=8)return;const used=new Set(S.players.concat(S.spec||[]).map(p=>p.name));
+function addBot(){if(S.phase==='playing'||S.players.length>=8||S.game==='words')return;/* Palavras não tem bot */const used=new Set(S.players.concat(S.spec||[]).map(p=>p.name));
   const nm=BOT_NAMES.filter(n=>!used.has('🤖 '+n));const name='🤖 '+(nm.length?pick(nm):'Bot '+(S.players.length+1));
   S.players.push({id:'bot_'+uid(),name,skin:randSkin(),lives:3,score:0,alive:true,bot:true})}
 function delBot(){if(S.phase==='playing')return;for(let i=S.players.length-1;i>=0;i--)if(S.players[i].bot){S.players.splice(i,1);return}}
-
-// ---- Palavras ----
-let botIdx=null;
-function botWordList(pre){if(!DICT)return EXTRA.map(norm).filter(w=>/^[a-z]{3,}$/.test(w)&&w.startsWith(pre));
-  if(!botIdx){botIdx={};for(const w of DICT){if(w.length<3||w.length>10||!/^[a-z]+$/.test(w))continue;(botIdx[w[0]]=botIdx[w[0]]||[]).push(w)}}
-  const a=botIdx[pre[0]]||[];return pre.length>1?a.filter(w=>w.startsWith(pre)):a}
-function botWord(){const pre=S.letter||pick('abcdefgilmnoprstv'.split('')),used=new Set(S.words.map(x=>x.n)),lvl=botLvl();
-  if(Math.random()<[0,.16,.07,.02][lvl])return pre+pick(['xq','zk','wy','qh']);// erro de propósito (bot também erra)
-  const a=botWordList(pre);let best=null,bs=-1; // prefere palavras comuns (têm plural, terminam em vogal ou são verbos)
-  const sc=w=>(w.length>=4&&w.length<=8?2:0)+(/[aeo]$|[aei]r$/.test(w)?2:0)+(DICT&&DICT.has(w+'s')?3:0)+(/[kwy]/.test(w)?-5:0)+(w.length>5&&/(mo|ais|eis|ava|asse|esse|isse|arao|erao|ara|era|ste|eria|aria)$/.test(w)?-5:0)+(/(ado|ido|ndo)$/.test(w)?-1:0)+Math.random();
-  for(let k=0;k<80&&a.length;k++){const w=a[Math.random()*a.length|0];if(used.has(w))continue;const s=sc(w);if(s>bs){bs=s;best=w}}return best}
-function botTypeWord(p,w,rs){let i=0;const step=()=>{if(!S||S.phase!=='playing'||S.round!==rs||!S.players[S.turn]||S.players[S.turn].id!==p.id)return;
-  if(i<w.length){i++;hostAction({t:'typing',id:p.id,text:w.slice(0,i)});setTimeout(step,rnd(70,150))}else botAct(p,{t:'word',word:w})};step()}
 
 // ---- Uno ----
 function botUno(p){const U=S.u,h=U.hands[p.id];
@@ -1982,8 +1969,6 @@ function botShot(side){const g=S.b.shots[1-side],lvl=botLvl(),unk=i=>i>=0&&i<100
 
 // ---- quem age e quando ----
 function botPlan(p){if(!S||S.phase!=='playing')return null;const lvl=botLvl();
-  if(S.game==='words'){const cur=S.players[S.turn];if(!cur||cur.id!==p.id||!p.alive)return null;
-    return{sig:'w'+S.round+':'+S.words.length+':'+S.errs+':'+S.turn,delay:Math.max(300,Math.min(rnd(1200,3200),S.msLeft-2500)),run:()=>{const w=botWord();if(w)botTypeWord(p,w,S.round)}}}
   if(S.game==='uno'&&S.u){const U=S.u;
     if(U.unoWait&&U.unoWait.id===p.id)return{sig:'uw'+U.unoWait.seq,delay:Math.random()<[0,.25,.1,.03][lvl]?3000:rnd(500,1400),run:()=>botAct(p,{t:'u_uno'})};
     if(U.vuln&&U.vuln!==p.id&&lvl>1)return{sig:'uv'+U.vuln+U.drawSeq,delay:rnd(1200,3000),run:()=>botAct(p,{t:'u_catch'})};
@@ -2017,7 +2002,7 @@ function renderLobby(){
   document.querySelectorAll('.gamePick button').forEach(b=>b.classList.toggle('on',b.dataset.g===S.game));
   $('cfgMono').classList.toggle('hide',S.game!=='mono');$('cfgUno').classList.toggle('hide',S.game!=='uno');$('cfgWords').classList.toggle('hide',mono);$('mDict').classList.toggle('hide',mono);
   const ready=S.players.length>=2&&(mono||dictState!=='loading');
-  $('bStart').disabled=!ready;$('bBotAdd').disabled=S.players.length>=8;$('bBotDel').disabled=!S.players.some(p=>p.bot);
+  $('bStart').disabled=!ready;$('botRow').classList.toggle('hide',S.game==='words');$('bBotAdd').disabled=S.players.length>=8;$('bBotDel').disabled=!S.players.some(p=>p.bot);
   $('bStart').textContent=S.players.length<2?'Esperando jogadores…':!mono&&dictState==='loading'?'Carregando dicionário…':`▶️ Começar com ${S.players.length}`;
   $('mDict').textContent=dictState==='ok'?`📖 Dicionário pronto (${(DICT.size/1000|0)} mil palavras)`:dictState==='fail'?'⚠️ Não consegui carregar o dicionário — qualquer palavra vai valer':dictState==='loading'?'📖 Carregando dicionário…':'';
 }
