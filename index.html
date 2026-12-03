@@ -113,7 +113,10 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #uColor{inset:0;display:flex;align-items:center;justify-content:center;background:#0006}#uColor .panel{width:min(360px,92vw);text-align:center}
 #uColor .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#uColor .cols button{padding:18px;font-size:17px}
 @media (max-width:700px){#uLog{display:none}.uc{width:58px}}
-#mBuy{left:50%;bottom:120px;transform:translateX(-50%);width:min(460px,94vw);background:#fff;border:3px solid #ff9f1c;border-radius:16px;padding:12px;color:var(--txt);box-shadow:0 10px 36px #0006;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+#mBuy{left:50%;bottom:120px;transform:translateX(-50%);width:min(700px,96vw);background:#fff;border:3px solid #ff9f1c;border-radius:16px;padding:12px;color:var(--txt);box-shadow:0 10px 36px #0006;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 140px);overflow:auto}
+.buyWrap{display:flex;gap:12px;align-items:flex-start}.buyOpts{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.deed{flex:0 0 230px;border-radius:12px;overflow:hidden;border:2px solid #e3e6f3;background:#fff}.deed .sqHead{font-size:16px;padding:8px}.deed .sqBody{font-size:12.5px;padding:8px 10px}
+@media(max-width:620px){.buyWrap{flex-direction:column}.deed{flex:none;width:100%}}
 #mBuy button{display:flex;align-items:center;gap:8px;font-size:15px;padding:9px 12px;background:#eef2ff;color:var(--txt);text-align:left}#mBuy button i{width:10px;height:22px;border-radius:3px}#mBuy button b{margin-left:auto}#mBuy button small{color:#6b7299;font-weight:400}#mBuy button.no{background:#5a6390;color:#fff;justify-content:center}
 #mCard{top:70px;left:50%;transform:translate(-50%,0);width:min(380px,90vw);background:#fff;border:4px solid #3d8bff;border-radius:16px;text-align:center;padding:16px;cursor:pointer;box-shadow:0 12px 40px #0006;animation:pp .4s}
 @keyframes pp{0%{transform:translate(-50%,0) scale(.5)}100%{transform:translate(-50%,0) scale(1)}}
@@ -196,7 +199,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
       🔒 Preso não recebe aluguel e só sai tirando dados iguais (3 tentativas) ou com Habeas Corpus.<br>
       🏘️ Com o grupo de cor completo você constrói casas (até 4) e depois hotel, sempre de forma equilibrada.<br>
       💳 Sem dinheiro? Venda construções, hipoteque ou negocie. Sem saída = falência.<br>
-      🤝 Negociar abre no fim do jogo (quase tudo comprado + casas) ou pra quem está devendo.<br>
+      🤝 Caiu no terreno de alguém e não quer (ou não pode) pagar o aluguel? Proponha um acordo ao dono: se ele aceitar suas propriedades/dinheiro, a dívida fica quitada.<br>
       🏆 Ganha o último que não falir (ou o mais rico, se o dono encerrar o jogo).
     </details>
     <details><summary>📜 Regras — Dama</summary>
@@ -237,7 +240,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
       </div>
       <div id="cfgMono" class="row hide" style="margin-bottom:10px">
         <div><label>Dinheiro inicial</label><select id="sMoney"><option value="1500" selected>R$ 1.500</option><option value="2000">R$ 2.000</option><option value="2500">R$ 2.500</option></select></div>
-        <div><label>Negociar libera com</label><select id="sTrade"><option value="0">Sempre liberado</option><option value="80">80% compradas + casas</option><option value="90" selected>90% compradas + casas</option><option value="95">95% compradas + casas</option></select></div>
+
       </div>
       <div id="cfgWords" class="row" style="margin-bottom:10px;flex-wrap:wrap">
         <div><label>Vidas</label><select id="sLives"><option value="2">2</option><option value="3" selected>3</option></select></div>
@@ -1073,7 +1076,8 @@ const unmortCost=i=>Math.ceil(SQ[i].price/2*1.1);
 function canUnmortgage(id,i){const o=S.m.own[i];return o&&o.o===id&&o.mort&&S.m.cash[id]>=unmortCost(i)}
 function pctOwned(){return Math.round(BUYABLE.filter(i=>S.m.own[i]).length/BUYABLE.length*100)}
 function anyBuildings(){return BUYABLE.some(i=>S.m.own[i]&&S.m.own[i].h>0)}
-function tradeUnlocked(id){const M=S.m;return M.unlock===0||inDebt(id)||(pctOwned()>=M.unlock&&anyBuildings())}
+// negociar só vale pra quem caiu no terreno de alguém e está devendo o aluguel (acordo com o dono)
+function tradeUnlocked(id){const M=S.m,c=curP();return !!(M.stage==='pay'&&M.due&&M.due.id===id&&M.due.to&&c&&c.id===id&&S.players.some(q=>q.id===M.due.to&&q.alive))}
 function tradeable(id,i){const o=S.m.own[i];return o&&o.o===id&&!groupHasBuildings(i)}
 function netWorth(id){let w=S.m.cash[id];for(const i of BUYABLE){const o=S.m.own[i];if(o&&o.o===id){w+=o.mort?SQ[i].price/2:SQ[i].price;if(SQ[i].t==='prop')w+=o.h*HC[SQ[i].g]}}return w}
 const curP=()=>S.players[S.turn];
@@ -1087,7 +1091,7 @@ function bank(id,d){S.m.cash[id]+=d;fx({k:'money',id,d})}
 function payTo(from,to,amt){S.m.cash[from]-=amt;S.m.cash[to]+=amt;fx({k:'money',id:from,d:-amt});fx({k:'money',id:to,d:amt})}
 function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, hipoteque ou negocie.`,'bad')}
 function monoStart(){
-  const start=+$('sMoney').value,unlock=+$('sTrade').value;
+  const start=+$('sMoney').value,unlock=0;
   S.players.sort(()=>Math.random()-.5);
   const used=new Set();
   S.players.forEach(p=>{let c=p.skin&&p.skin.token;if(!c||used.has(c))c=TOKENC.find(x=>!used.has(x));used.add(c);p.token=c;p.alive=true;p.score=0});
@@ -1128,7 +1132,7 @@ function askPay(p,amt,to,why){const M=S.m;M.due={id:p.id,amt,to,why};M.stage='pa
   M.paySeq=(M.paySeq||0)+1;const ps=M.paySeq;
   later(45000,()=>{const D=S.m.due;if(S.m.stage==='pay'&&S.m.paySeq===ps&&D&&S.m.cash[p.id]>=D.amt)doPay(p)})}
 function doPay(p){const M=S.m,D=M.due;if(D.to)payTo(p.id,D.to,D.amt);else bank(p.id,-D.amt);
-  pop('💸',`${p.name} pagou ${money(D.amt)} ${D.to?'para '+pname(D.to):'ao Banco'} — ${D.why}`,'bad');M.due=null;offer(p)}
+  pop('💸',`${p.name} pagou ${money(D.amt)} ${D.to?'para '+pname(D.to):'ao Banco'} — ${D.why}`,'bad');M.due=null;if(M.trade&&M.trade.from===p.id)M.trade=null;offer(p)}
 // opções de compra: o lugar onde parou ou UM lugar por onde passou
 function offer(p){const M=S.m,here=M.pos[p.id],seen=new Set(),opts=[];
   if(BUYABLE.includes(here)&&!M.own[here])opts.push({k:'buy',i:here});
@@ -1187,19 +1191,23 @@ function monoAction(m){
     case'm_mort':if(!canMortgage(p.id,sq)||M.stage==='moving')return;M.own[sq].mort=true;bank(p.id,SQ[sq].price/2);pop('🏦',`${p.name} hipotecou ${SQ[sq].n} e recebeu ${money(SQ[sq].price/2)}`);break;
     case'm_unmort':if(!canUnmortgage(p.id,sq)||M.stage==='moving')return;M.own[sq].mort=false;bank(p.id,-unmortCost(sq));pop('🏦',`${p.name} resgatou ${SQ[sq].n} por ${money(unmortCost(sq))}`);break;
     case'm_broke':if(!inDebt(p.id)||(M.stage==='moving'&&isCur))return;M.due=null;bankrupt(p);break;
-    case'm_offer':{if(!tradeUnlocked(p.id)||M.trade||!p.alive)return;const to=S.players.find(q=>q.id===m.to&&q.alive&&q.id!==p.id);if(!to)return;
-      const give=cleanOffer(m.give),want=cleanOffer(m.want);
-      if(!give.props.every(i=>tradeable(p.id,i))||!want.props.every(i=>tradeable(to.id,i)))return;
-      if(!give.money&&!want.money&&!give.props.length&&!want.props.length)return;
-      M.tradeSeq++;M.trade={seq:M.tradeSeq,from:p.id,to:to.id,give,want};fx({k:'offer',id:p.id,to:to.id});pop('🤝',`${p.name} fez uma proposta de negociação para ${to.name}`)}break;
+    // acordo: só quem caiu no terreno de alguém e deve o aluguel; oferece propriedades/dinheiro ao dono no lugar do aluguel
+    case'm_offer':{if(!tradeUnlocked(p.id)||M.trade||!p.alive)return;const to=S.players.find(q=>q.id===M.due.to&&q.alive&&q.id!==p.id);if(!to)return;
+      const give=cleanOffer(m.give),want={money:0,props:[]};
+      if(!give.props.every(i=>tradeable(p.id,i))||give.money>M.cash[p.id])return;
+      if(!give.money&&!give.props.length)return;
+      M.tradeSeq++;M.trade={seq:M.tradeSeq,from:p.id,to:to.id,give,want,debt:M.due.amt,paySeq:M.paySeq};fx({k:'offer',id:p.id,to:to.id});pop('🤝',`${p.name} propôs um acordo a ${to.name} pela dívida de ${money(M.due.amt)}`)}break;
     case'm_accept':case'm_reject':{const T=M.trade;if(!T)return;
-      if(m.t==='m_reject'){if(T.to!==p.id&&T.from!==p.id)return;pop('❌',`Negociação entre ${pname(T.from)} e ${pname(T.to)} ${T.from===p.id?'cancelada':'recusada'}`);M.trade=null;break}
+      if(m.t==='m_reject'){if(T.to!==p.id&&T.from!==p.id)return;pop('❌',`Acordo entre ${pname(T.from)} e ${pname(T.to)} ${T.from===p.id?'cancelado':'recusado'}`);M.trade=null;break}
       if(T.to!==p.id)return;
-      const ok=T.give.props.every(i=>tradeable(T.from,i))&&T.want.props.every(i=>tradeable(T.to,i))&&M.cash[T.from]>=T.give.money&&M.cash[T.to]>=T.want.money;
-      if(!ok){pop('⚠️','A proposta não vale mais (algo mudou). Cancelada.');M.trade=null;break}
-      T.give.props.forEach(i=>M.own[i].o=T.to);T.want.props.forEach(i=>M.own[i].o=T.from);
-      M.cash[T.from]+=T.want.money-T.give.money;M.cash[T.to]+=T.give.money-T.want.money;
-      fx({k:'deal',id:T.from,to:T.to});pop('✅',`${pname(T.to)} aceitou a negociação com ${pname(T.from)}!`,'good');M.trade=null}break;
+      const D=M.due,deb=S.players.find(q=>q.id===T.from);
+      const ok=D&&M.stage==='pay'&&D.id===T.from&&D.to===T.to&&M.paySeq===T.paySeq&&T.give.props.every(i=>tradeable(T.from,i))&&M.cash[T.from]>=T.give.money;
+      if(!ok){pop('⚠️','O acordo não vale mais (algo mudou). Cancelado.');M.trade=null;break}
+      T.give.props.forEach(i=>M.own[i].o=T.to);
+      if(T.give.money){M.cash[T.from]-=T.give.money;M.cash[T.to]+=T.give.money}
+      fx({k:'deal',id:T.from,to:T.to});const pl=[...T.give.props.map(i=>SQ[i].n),T.give.money?money(T.give.money):null].filter(Boolean).join(', ');
+      pop('✅',`${pname(T.to)} aceitou o acordo: recebeu ${pl} e a dívida de ${money(T.debt)} de ${pname(T.from)} foi quitada!`,'good');
+      M.trade=null;M.due=null;offer(deb)}break;
     case'm_finish':if(p.id!==S.host)return;endMono();break;
   }
   // quem estava devendo e pagou: a vez segue sozinha
@@ -1313,7 +1321,9 @@ function onBoardClick(e){if(!S||S.game!=='mono'||S.phase!=='playing'||!boardG)re
   const h=ray.intersectObject(boardG.userData.plane)[0];if(!h)return;const bx=h.uv.x*13,by=(1-h.uv.y)*13;
   let best=null,bd=9;for(const s of SQ){const [x,y]=sqCenter(s.i),d=Math.max(Math.abs(x-bx)/(sideOf(s.i)%2===1?2:sideOf(s.i)<0?2:1),Math.abs(y-by)/(sideOf(s.i)%2===0?2:sideOf(s.i)<0?2:1));if(d<bd){bd=d;best=s}}
   if(best&&bd<=.5)showSq(best.i)}
-function showSq(i){const s=SQ[i],o=S.m.own[i],el=$('mSq');let h=`<div class="sqHead" style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}">${s.ic?s.ic+' ':''}${esc(s.n)}</div><div class="sqBody">`;
+const sqHead=s=>`<div class="sqHead" style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}">${s.ic?s.ic+' ':''}${esc(s.n)}</div>`;
+// texto da carta (escritura): preço, aluguéis, casa e hipoteca
+function sqInfo(i){const s=SQ[i];let h='';
   if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Hipoteca: ${money(s.price/2)}</div>`}
   else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${s.mult}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Hipoteca: ${money(s.price/2)}</div>`;
   else if(s.t==='tax')h+=`<div>Pague <b>${money(s.price)}</b> ao Banco.</div>`;
@@ -1322,6 +1332,8 @@ function showSq(i){const s=SQ[i],o=S.m.own[i],el=$('mSq');let h=`<div class="sqH
   else if(s.t==='gojail')h+='<div>Vá direto para a prisão.</div>';
   else if(s.t==='jail')h+='<div>Só visitando… ou preso! Preso não recebe aluguel. Pra sair: dados iguais (3 tentativas) ou Habeas Corpus.</div>';
   else h+='<div>Descanse, nada acontece aqui.</div>';
+  return h}
+function showSq(i){const s=SQ[i],o=S.m.own[i],el=$('mSq');let h=sqHead(s)+'<div class="sqBody">'+sqInfo(i);
   if(o)h+=`<div class="own">Dono: <b>${esc(pname(o.o))}</b>${o.h?` · ${o.h===5?'🏨 hotel':'🏠 '+o.h}`:''}${o.mort?' · hipotecada':''}</div>`;
   h+=`<button data-x="1" style="margin-top:8px;width:100%">Fechar</button></div>`;el.innerHTML=h;el.classList.remove('hide')}
 function setH(id,h){const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1336,20 +1348,21 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
     if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}. Venda casas, hipoteque ou negocie — a vez só passa quando ficar positivo.`;
     else if(M.stage==='roll')info=M.jail[myId]?`🔒 Você está preso (tentativa ${M.jail[myId]}/3). Tire dados iguais${M.jcard[myId]?' ou use o Habeas Corpus':''}.`:'Sua vez! Jogue os dados 🎲';
     else if(M.stage==='moving')info='Andando…';
-    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Hipoteque, venda casas, negocie ou declare falência.`;
+    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Hipoteque, venda casas, proponha um acordo${M.due.to?' a '+esc(pname(M.due.to)):''} ou declare falência.`;
     else if(M.stage==='buy')info='Escolha o que comprar 👇';
     else info='Passando a vez…';
     if(M.stage==='roll')b+=btn('🎲 Jogar dados','roll',myCash<0,'acc big');
     if(M.stage==='pay'&&M.due)b+=btn(`💸 Pagar ${money(M.due.amt)}`,'pay',myCash<M.due.amt,'acc big');
     if(M.stage==='roll'&&M.jail[myId]&&M.jcard[myId])b+=btn('⚖️ Usar Habeas Corpus','jcard');
   }else{info=`Vez de <b>${esc(cur?cur.name:'')}</b>${M.stage==='buy'?' — escolhendo o que comprar…':M.stage==='moving'?' — andando…':M.stage==='debt'?' — está devendo e precisa pagar':M.stage==='pay'&&M.due?` — precisa pagar ${money(M.due.amt)}`:M.jail[cur&&cur.id]?' 🔒 (preso)':''}`;if(myCash<0)info+=`<br>⚠️ Você está devendo ${money(-myCash)}!`}
-  if(me&&me.alive){const un=tradeUnlocked(myId);b+=btn(un?'🤝 Negociar':`🔒 Negociar`,'trade',!un||!!M.trade);if(inDebt(myId))b+=btn('💀 Declarar falência','broke',false,'bad')}
+  if(me&&me.alive){if(tradeUnlocked(myId))b+=btn('🤝 Propor acordo','trade',!!M.trade);if(inDebt(myId))b+=btn('💀 Declarar falência','broke',false,'bad')}
   if(isHost)b+=btn('🏁 Encerrar jogo','finish',false,'ghost small');
   // janela de compra (só pra quem está jogando)
   if(mine&&M.stage==='buy'&&M.opts.length){const here=M.pos[myId];
-    setH('mBuy',`<b style="font-size:18px">🏠 O que você quer comprar?</b><div class="mut">Escolha <b>só uma</b> opção: comprar o lugar onde parou, ou construir casa numa propriedade sua por onde passou.</div>`+
+    const ci=(M.opts.find(o=>o.k==='buy')||M.opts[0]).i;
+    setH('mBuy',`<div class="buyWrap"><div class="deed">${sqHead(SQ[ci])}<div class="sqBody">${sqInfo(ci)}${M.own[ci]?`<div class="own">Você tem: ${M.own[ci].h===5?'🏨 hotel':'🏠 '+M.own[ci].h+' casa(s)'}</div>`:''}</div></div><div class="buyOpts"><b style="font-size:18px">🏠 O que você quer comprar?</b><div class="mut">Escolha <b>só uma</b> opção: comprar o lugar onde parou, ou construir casa numa propriedade sua por onde passou.</div>`+
       M.opts.map(o=>{const s=SQ[o.i],cost=o.k==='buy'?s.price:HC[s.g],hot=o.k==='house'&&M.own[o.i].h===4;if(o.k==='house'&&!canBuildAt(myId,o.i))return'';return`<button data-a="${o.k}" data-i="${o.i}" ${myCash<cost?'disabled':''}><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${o.k==='buy'?'🏷️ Comprar':hot?'🏨 Hotel em':'🏠 Casa em'} ${s.ic||''} ${esc(s.n)} <small>${o.k==='buy'?'(onde parou)':'('+M.own[o.i].h+' casas)'}</small><b>${money(cost)}</b></button>`}).join('')+
-      `<button data-a="skip" class="no">Não comprar nada</button>`);$('mBuy').classList.remove('hide')}
+      `<button data-a="skip" class="no">Não comprar nada</button></div></div>`);$('mBuy').classList.remove('hide')}
   else $('mBuy').classList.add('hide');
   if(!tradeUnlocked(myId)&&$('mBtns').querySelector)0;
   setH('mInfo',info);setH('mBtns',b);
@@ -1364,25 +1377,28 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
   side+='</div>';setH('mSide',side);
   // proposta pendente
   const T=M.trade,el=$('mOffer');
-  if(T&&(T.to===myId||T.from===myId)){const pl=(o)=>[...o.props.map(i=>esc(SQ[i].n)),o.money?money(o.money):null].filter(Boolean).join(', ')||'nada';
-    setH('mOffer',T.to===myId?`<b>🤝 ${esc(pname(T.from))} quer negociar</b><div>Ele te dá: <b>${pl(T.give)}</b></div><div>Em troca de: <b>${pl(T.want)}</b></div><div class="row" style="margin-top:8px">${btn('✅ Aceitar','accept',false,'acc')}${btn('❌ Recusar','reject')}</div>`
-      :`<b>🤝 Proposta enviada para ${esc(pname(T.to))}</b><div>Você dá: ${pl(T.give)}</div><div>Você recebe: ${pl(T.want)}</div><div style="margin-top:6px">${btn('Cancelar','reject')}</div>`);
+  if(T&&(T.to===myId||T.from===myId)){const pl=(o)=>[...o.props.map(i=>esc(SQ[i].n)+(M.own[i]&&M.own[i].mort?' (hip.)':'')),o.money?money(o.money):null].filter(Boolean).join(', ')||'nada';
+    setH('mOffer',T.to===myId?`<b>🤝 ${esc(pname(T.from))} propõe um acordo</b><div>Ele te deve <b>${money(T.debt)}</b> de aluguel e oferece no lugar:</div><div style="margin:4px 0"><b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Aceitando, a dívida fica quitada.</div><div class="row" style="margin-top:8px">${btn('✅ Aceitar','accept',false,'acc')}${btn('❌ Recusar','reject')}</div>`
+      :`<b>🤝 Acordo enviado para ${esc(pname(T.to))}</b><div>Pela dívida de ${money(T.debt)} você oferece: <b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Esperando a resposta…</div><div style="margin-top:6px">${btn('Cancelar','reject')}</div>`);
     el.classList.remove('hide')}else el.classList.add('hide');
   setH('mLog',M.log.slice(0,6).map(esc).join('<br>'));
   const turnKey=S.round+':'+S.turn+':'+M.stage;if(turnKey!==renderMono.k){if(mine&&M.stage==='roll'&&renderMono.k&&!renderMono.k.endsWith(':roll'))sfx.turn();renderMono.k=turnKey}
 }
-function openTrade(){const M=S.m,others=S.players.filter(p=>p.alive&&p.id!==myId);if(!others.length)return;const el=$('mTrade');
-  const list=(id,pre)=>BUYABLE.filter(i=>tradeable(id,i)).map(i=>`<label class="ck"><input type="checkbox" data-s="${pre}" value="${i}"><i style="background:${SQ[i].t==='prop'?GRP[SQ[i].g]:'#24402a'}"></i>${esc(SQ[i].n)}${M.own[i].mort?' (hip.)':''}</label>`).join('')||'<div class="mut">nada negociável</div>';
-  const draw=()=>{const to=$('tTo')?$('tTo').value:others[0].id;
-    el.innerHTML=`<div class="panel"><b style="font-size:20px">🤝 Negociar</b><div class="mut">Ofereça propriedades e/ou dinheiro. Propriedades com casas no grupo precisam ter as casas vendidas antes.</div>
-    <label style="margin-top:8px">Com quem?</label><select id="tTo">${others.map(p=>`<option value="${p.id}" ${p.id===to?'selected':''}>${esc(p.name)} (${money(M.cash[p.id])})</option>`).join('')}</select>
-    <div class="tcols"><div><b>Você dá</b>${list(myId,'g')}<label>Dinheiro (você tem ${money(M.cash[myId])})</label><input id="tGm" type="number" min="0" value="0"></div>
-    <div><b>Você pede</b>${list(to,'w')}<label>Dinheiro</label><input id="tWm" type="number" min="0" value="0"></div></div>
-    <div class="row" style="margin-top:10px"><button id="tSend" class="acc">Enviar proposta</button><button id="tCancel" style="background:#5a6390">Fechar</button></div></div>`;
-    $('tTo').onchange=draw;$('tCancel').onclick=()=>el.classList.add('hide');
-    $('tSend').onclick=()=>{const g=[...el.querySelectorAll('input[data-s=g]:checked')].map(x=>+x.value),w=[...el.querySelectorAll('input[data-s=w]:checked')].map(x=>+x.value);
-      act({t:'m_offer',to:$('tTo').value,give:{money:+$('tGm').value||0,props:g},want:{money:+$('tWm').value||0,props:w}});el.classList.add('hide')}};
-  draw();el.classList.remove('hide')}
+// acordo pela dívida de aluguel: você oferece propriedades e/ou dinheiro ao dono do terreno no lugar do aluguel
+function openTrade(){const M=S.m;if(!tradeUnlocked(myId))return;const D=M.due,to=D.to,el=$('mTrade');
+  const list=BUYABLE.filter(i=>tradeable(myId,i)).map(i=>{const s=SQ[i],o=M.own[i];return`<label class="ck"><input type="checkbox" data-s="g" value="${i}"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${esc(s.n)} <small class="mut">${o.mort?'hipotecada · vale '+money(s.price/2):'vale '+money(s.price)}</small></label>`}).join('')||'<div class="mut">Nenhuma propriedade pode entrar no acordo (venda as casas do grupo antes).</div>';
+  el.innerHTML=`<div class="panel"><b style="font-size:20px">🤝 Propor acordo a ${esc(pname(to))}</b>
+    <div style="margin:6px 0">Você deve <b>${money(D.amt)}</b> de ${esc(D.why)}. Ofereça propriedades e/ou dinheiro no lugar. Se ${esc(pname(to))} aceitar, a dívida fica <b>quitada</b>.</div>
+    <div class="tcols" style="grid-template-columns:1fr"><div><b>Você oferece</b>${list}<label>Dinheiro (você tem ${money(Math.max(0,M.cash[myId]))})</label><input id="tGm" type="number" min="0" max="${Math.max(0,M.cash[myId])}" value="0"></div></div>
+    <div id="tSum" class="mut" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px"><button id="tSend" class="acc">Enviar acordo</button><button id="tCancel" style="background:#5a6390">Fechar</button></div></div>`;
+  const sum=()=>{const g=[...el.querySelectorAll('input[data-s=g]:checked')].map(x=>+x.value),mo=Math.max(0,+$('tGm').value||0);
+    const v=mo+g.reduce((s,i)=>s+(M.own[i].mort?SQ[i].price/2:SQ[i].price),0);$('tSum').innerHTML=`Sua oferta vale <b>${money(v)}</b> · dívida: <b>${money(D.amt)}</b>`;$('tSend').disabled=!g.length&&!mo||mo>M.cash[myId]};
+  el.oninput=sum;sum();
+  $('tCancel').onclick=()=>el.classList.add('hide');
+  $('tSend').onclick=()=>{const g=[...el.querySelectorAll('input[data-s=g]:checked')].map(x=>+x.value);
+    act({t:'m_offer',to,give:{money:Math.max(0,+$('tGm').value||0),props:g},want:{money:0,props:[]}});el.classList.add('hide')};
+  el.classList.remove('hide')}
 function playMonoFx(m){
   if(m.k==='pop'){showPop(m);return}
   if(m.k==='money'){floatText(m.id,(m.d>0?'+':'-')+money(Math.abs(m.d)).replace('-',''),m.d>0?'#7dffb3':'#ffb3c0');if(m.id===myId)(m.d>0?sfx.coin:sfx.pay)()}
@@ -1915,7 +1931,7 @@ function botRaise(p){const M=S.m;
   return{t:'m_broke'}}
 function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],res=[0,60,150,220][botLvl()];
   const T=M.trade;if(T&&T.to===p.id){const val=o=>o.money+o.props.reduce((s,i)=>s+(M.own[i]&&M.own[i].mort?SQ[i].price/2:SQ[i].price),0);
-    const good=val(T.give)>=val(T.want)*1.2&&cash>=T.want.money;return{t:good?'m_accept':'m_reject'}}
+    const good=val(T.give)>=(T.debt||0)*[0,.7,.85,1][botLvl()];return{t:good?'m_accept':'m_reject'}} // aceita se a oferta cobre (quase) a dívida
   if(M.stage==='moving')return null;
   if(!cur){if(cash<0)return botRaise(p);return null}
   if(M.stage==='roll'){if(M.jail[p.id]&&M.jcard[p.id])return{t:'m_jcard'};return{t:'m_roll'}}
