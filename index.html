@@ -253,7 +253,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
       </div>
       <div id="cfgMono" class="row hide" style="margin-bottom:10px">
         <div><label>Dinheiro inicial</label><select id="sMoney"><option value="1958000" selected>R$ 1.958.000 (padrão)</option><option value="2958000">R$ 2.958.000 (+2 notas de 500 mil)</option></select></div>
-        <div><label>Bots nos acordos</label><select id="sBotDeal" title="Como os bots decidem quando você propõe um acordo pela dívida de aluguel"><option value="esperto" selected>🧠 Estratégico</option><option value="camarada">🤝 Camarada</option><option value="duro">🧱 Exigente</option></select></div>
+        <div><label>Bots nos acordos</label><select id="sBotDeal" title="Como os bots decidem quando você propõe um acordo pela dívida de aluguel"><option value="esperto" selected>🧠 Estratégico</option><option value="misto">🧠🤝 Misto (estratégico + camarada)</option><option value="camarada">🤝 Camarada</option><option value="duro">🧱 Exigente</option></select></div>
 
       </div>
       <div id="cfgWords" class="row" style="margin-bottom:10px;flex-wrap:wrap">
@@ -2154,11 +2154,13 @@ function botDealVerdict(p,T){const M=S.m,lvl=botLvl(),style=M.botDeal||'esperto'
   const myW=netWorth(p.id),debW=netWorth(T.from);
   const lead=S.players.filter(q=>q.alive&&q.id!==p.id&&q.id!==T.from).sort((a,b)=>netWorth(b.id)-netWorth(a.id))[0];
   const threat=!!(lead&&lvl>1&&netWorth(lead.id)>Math.max(myW,debW)*1.2);
-  let need=debt*(style==='camarada'?.6:.85),why=[];
+  // quanto da dívida ele quer (antes de pensar no tabuleiro): misto fica no meio do estratégico e do camarada
+  const SOFT={esperto:{base:.85,squeeze:1.1,broke:1.1},misto:{base:.72,squeeze:1.05,broke:1},camarada:{base:.6,squeeze:1,broke:.95}}[style]||{base:.85,squeeze:1.1,broke:1.1};
+  let need=debt*SOFT.base,why=[];
   if(threat){need*=.8}
-  if(lvl>1&&!threat&&debW>myW*1.3)need*=1.1; // quem deve é o mais forte: aperta
+  if(lvl>1&&!threat&&debW>myW*1.3)need*=SOFT.squeeze; // quem deve é o mais forte: aperta
   // se o devedor vai falir de qualquer jeito, comparar com o que sobraria pra mim
-  if(broke)need=Math.min(need,fallback*(threat?.9:style==='camarada'?.95:1.1));
+  if(broke)need=Math.min(need,fallback*(threat?.9:SOFT.broke));
   const noise=[0,.22,.08,0][lvl]*((((T.seq||1)*9301+49297)%233280)/233280-.5)*2;need*=1+noise;
   const ok=offer>=need;
   if(ok){const best=T.give.props.map(i=>({i,k:botPropWorth(p.id,i,lvl)/Math.max(1,propVal(i))})).sort((a,b)=>b.k-a.k)[0];
