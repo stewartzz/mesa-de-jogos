@@ -1,0 +1,57 @@
+name: APK Android
+
+# Gera o APK a cada push que mexe no jogo ou no app, e publica em
+# https://github.com/stewartzz/mesa-de-jogos/releases/tag/apk (sempre o mais novo)
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'three.min.js'
+      - 'palavras.txt'
+      - 'android/**'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Compilar o APK
+        run: gradle -p android :app:assembleRelease --no-daemon
+
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/release/app-release.apk MesaDeJogos.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MesaDeJogos-apk
+          path: MesaDeJogos.apk
+
+      - name: Publicar na página de releases (tag "apk")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk --cleanup-tag -y || true
+          gh release create apk MesaDeJogos.apk \
+            --target "$GITHUB_SHA" \
+            --title "📱 APK Mesa de Jogos (build ${GITHUB_RUN_NUMBER})" \
+            --notes "APK gerado automaticamente do branch ${GITHUB_REF_NAME} (commit ${GITHUB_SHA::7}). Baixe o MesaDeJogos.apk no celular e instale (permita instalar de fontes desconhecidas)." \
+            --latest
