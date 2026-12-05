@@ -189,6 +189,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
     <input id="iName" maxlength="14" placeholder="Ex: Stew">
     <div style="height:12px"></div>
     <button class="acc" style="width:100%" id="bCreate">🎮 Criar mesa</button>
+    <button style="width:100%;margin-top:8px;background:#7c4dff" id="bBots">🤖 Jogar só com bots (sem internet)</button>
     <div class="or">— ou entrar numa mesa —</div>
     <div class="row"><input id="iCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button id="bJoin" style="flex:0 0 110px">Entrar</button></div>
     <div class="msg e" id="mMenu"></div>
@@ -203,13 +204,15 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
     <details><summary>📜 Regras — Banco Imobiliário</summary>
       🎲 Jogue os dados e ande pelo tabuleiro. A vez passa sozinha 3 segundos depois da jogada.<br>
       🏠 Só compra o lugar onde parou. Casas: construa em qualquer propriedade sua por onde passou (ou onde parou) — uma opção por jogada.<br>
-      🧾 Aluguel e imposto: aparece o botão Pagar pra todo mundo ver. Sem dinheiro? Venda casas, empresas ou terrenos pro Banco, ou negocie. Parou no de alguém? Paga aluguel obrigatório. O 🏦 Banco cobra/paga sozinho.<br>
+      🧾 Aluguel e imposto: aparece o botão Pagar pra todo mundo ver. Sem dinheiro? Venda casas, empresas ou terrenos pro Banco Master, ou negocie. Parou no de alguém? Paga aluguel obrigatório. O 🏦 Banco Master (o predinho no meio do tabuleiro) cobra/paga sozinho.<br>
       💵 Edição de valores altos: cada um começa com 8 notas de R$ 1.000, 10 de R$ 5.000, 10 de R$ 10.000, 8 de R$ 100.000 e 2 de R$ 500.000 (R$ 1.958.000). O dinheiro e as cartas de cada um ficam na mesa.<br>
       🏭 Companhias cobram o valor dos dados × o multiplicador: Ferroviária, Viação, Táxi Aéreo e Aviação × R$ 50.000; Navegação e Táxi × R$ 40.000.<br>
-      🔒 Preso não recebe aluguel e só sai tirando dados iguais (3 tentativas) ou com Habeas Corpus.<br>
+      🔒 Preso não recebe aluguel. Tem 3 tentativas de tirar dados iguais (uma por vez); errou as 3, sai na 4ª vez jogando os dados normalmente. O Habeas Corpus solta na hora.<br>
       🏘️ Com o grupo de cor completo você constrói casas (até 4) e depois hotel, sempre de forma equilibrada.<br>
-      💳 Devendo? Aparece uma caixa com as opções: vender casas (metade do valor), vender empresas ou o terreno inteiro pro Banco (metade do preço; terreno só depois de vender as casas dele), propor acordo ou falir.<br>
-      🤝 Caiu no terreno de alguém e não quer (ou não pode) pagar o aluguel? Proponha um acordo ao dono: se ele aceitar suas propriedades/dinheiro, a dívida fica quitada.<br>
+      💳 Devendo? Aparece uma caixa com as opções: vender casas (metade do valor), vender empresas ou o terreno inteiro pro Banco Master (metade do preço; terreno só depois de vender as casas dele), propor acordo ou falir.<br>
+      🤝 Caiu no terreno de alguém e não quer (ou não pode) pagar o aluguel? Proponha um acordo ao dono: terrenos (as casas vão junto), empresas e/ou dinheiro. Se ele aceitar, a dívida fica quitada. Os bots pensam no tabuleiro: fechar um grupo, terreno onde cai muita gente, empresa boa, ou se fortalecer contra quem está ganhando.<br>
+      💀 Faliu devendo aluguel? O Banco Master vende tudo do falido e repassa o que der (até o valor da dívida) pro dono do terreno. O que faltar ninguém cobre.<br>
+      🤑 Taxa de Lucro: quem para lá recebe R$ 100.000 do Banco Master.<br>
       🏆 Ganha o último que não falir (ou o mais rico, se o dono encerrar o jogo).
     </details>
     <details><summary>📜 Regras — Dama</summary>
@@ -250,6 +253,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
       </div>
       <div id="cfgMono" class="row hide" style="margin-bottom:10px">
         <div><label>Dinheiro inicial</label><select id="sMoney"><option value="1958000" selected>R$ 1.958.000 (padrão)</option><option value="2958000">R$ 2.958.000 (+2 notas de 500 mil)</option></select></div>
+        <div><label>Bots nos acordos</label><select id="sBotDeal" title="Como os bots decidem quando você propõe um acordo pela dívida de aluguel"><option value="esperto" selected>🧠 Estratégico</option><option value="misto">🧠🤝 Misto (estratégico + camarada)</option><option value="camarada">🤝 Camarada</option><option value="duro">🧱 Exigente</option></select></div>
 
       </div>
       <div id="cfgWords" class="row" style="margin-bottom:10px;flex-wrap:wrap">
@@ -320,7 +324,8 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 if(!window.THREE){document.getElementById('loading').textContent='Não consegui carregar o 3D. Recarregue a página.';throw new Error('no three')}
 // =============== util ===============
@@ -605,7 +610,7 @@ function makeChar(sk){
 const chars=new Map(); // id -> {obj,angle,skinKey}
 function syncChars(){
   if(!S)return;
-  const ps=S.players,n=ps.length; if(S.game==='mono'){TABLE_R=6.6;tableTop.scale.set(6.6,1,6.6);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else if(isBG(S.game)){TABLE_R=S.game==='naval'?4.7:3.8;tableTop.scale.set(TABLE_R,1,TABLE_R);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else setTable(S.game==='uno'?Math.max(n,5):Math.max(n,2));
+  const ps=S.players,n=ps.length; if(S.game==='mono'){TABLE_R=6.6;tableTop.scale.set(6.6,1,6.6);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else if(isBG(S.game)){TABLE_R=S.game==='naval'?5.5:3.8;tableTop.scale.set(TABLE_R,1,TABLE_R);tableTop.position.y=1.8;tableLeg.position.y=.9;tableBase.position.y=.26}else setTable(S.game==='uno'?Math.max(n,5):Math.max(n,2));
   const ids=new Set(ps.map(p=>p.id));
   for(const [id,c] of chars) if(!ids.has(id)){scene.remove(c.obj);chars.delete(id)}
   ps.forEach((p,i)=>{
@@ -698,7 +703,7 @@ function loop(now){
       wantPos=new THREE.Vector3(p.x+o.x*2.3,p.y+2.6,p.z+o.z*2.3);wantLook=new THREE.Vector3(p.x-o.x*.5,p.y,p.z-o.z*.5);camFollow=wantPos}
     else     if(camMode==='fp'&&meC){const b=meC.angle,r=TABLE_R+1.8;wantPos=new THREE.Vector3(Math.cos(b)*r,BOARD_Y+4*far,Math.sin(b)*r);wantLook=new THREE.Vector3(Math.cos(b)*3.3,BOARD_Y,Math.sin(b)*3.3)}
     else if(camMode==='top'){wantPos=new THREE.Vector3(0,16*far,-.6);wantLook=new THREE.Vector3(0,1.9,0)}else{wantPos=new THREE.Vector3(Math.cos(a)*d*.92,10.5*far,Math.sin(a)*d*.92);wantLook=new THREE.Vector3(Math.cos(a)*1.9,1.9,Math.sin(a)*1.9)}}
-  else if(BGP&&S.phase!=='lobby'){const a=bgCamAngle(),nv=S.game==='naval',d=(TABLE_R+(nv?3.2:3))*far;wantPos=new THREE.Vector3(Math.cos(a)*d,(nv?11.4:10.2)*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.8,1.9,Math.sin(a)*.8)}
+  else if(BGP&&S.phase!=='lobby'){const a=bgCamAngle(),nv=S.game==='naval',d=(TABLE_R+(nv?(far>1?3.2:2.2):3))*far;wantPos=new THREE.Vector3(Math.cos(a)*d,(nv?(far>1?11.4:10.6):10.2)*far,Math.sin(a)*d);wantLook=new THREE.Vector3(Math.cos(a)*.8,1.9,Math.sin(a)*.8)}
   else if(S&&S.phase==='playing'&&camMode==='auto'){const cur=S.players[S.turn];const c=cur&&chars.get(cur.id);
     if(c){const P=c.obj.position,a=c.angle,d=4.2*far;wantPos=new THREE.Vector3(P.x-Math.cos(a)*d,3.7,P.z-Math.sin(a)*d);wantLook=new THREE.Vector3(P.x,2.05,P.z)}}
   if(editing&&chars.get(myId)){const c=chars.get(myId),P=c.obj.position,a=c.angle,d=4.3*far,side=innerWidth>700?1.3:0,tx=Math.sin(a)*side,tz=-Math.cos(a)*side;wantPos=new THREE.Vector3(P.x-Math.cos(a)*d+tx,3.2,P.z-Math.sin(a)*d+tz);wantLook=new THREE.Vector3(P.x+tx,2.3,P.z+tz)}
@@ -824,16 +829,24 @@ $('bRand').onclick=()=>{mySkin=randSkin();if(Math.random()<.12)mySkin.sp='dog';b
 
 // =============== menu ===============
 function getName(){const n=$('iName').value.trim();if(!n){$('mMenu').textContent='Digite um apelido';$('iName').focus();return null}try{localStorage.setItem('ctw_name',n)}catch(e){}return n}
-$('bCreate').onclick=async()=>{
+// mesa só no aparelho (sem rede): pra jogar com os bots offline
+const localNet=()=>({local:true,send:()=>{},onMsg:()=>{}});
+async function createRoom(offline){
   const n=getName();if(!n)return;beep(600,.05);
   const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
-  $('mMenu').textContent='Criando mesa…';
-  try{net=await openNet(code,true)}catch(e){$('mMenu').textContent=e.message;return}
+  $('mMenu').textContent=offline?'':'Criando mesa…';
+  if(offline)net=localNet();
+  else try{net=await openNet(code,true)}catch(e){
+    if(/em uso/.test(e.message)){$('mMenu').textContent=e.message;return}
+    net=localNet();hint('Sem conexão: mesa só neste aparelho — dá pra jogar com os bots 🤖')}
   isHost=true;roomCode=code;hostId=myId;
   S={phase:'lobby',players:[{id:myId,name:n,lives:3,score:0,alive:true,skin:mySkin}],turn:0,letter:null,words:[],baseMs:15000,turnMs:15000,msLeft:15000,errs:0,maxErrs:5,maxLives:3,log:[],winner:null,round:0,host:myId,game:'words',spec:[]};
   net.onMsg(hostHandle);setInterval(broadcast,1500);setInterval(hostTick,100);
   loadDict();enter();
-};
+  if(net.local&&!S.players.some(p=>p.bot)){S.game='mono';addBot();addBot();changed()} // já começa com 2 bots no Banco Imobiliário
+}
+$('bCreate').onclick=()=>createRoom(false);
+$('bBots').onclick=()=>createRoom(true);
 $('bJoin').onclick=async()=>{
   const n=getName();if(!n)return;beep(600,.05);
   const code=$('iCode').value.trim().toUpperCase();if(code.length!==4){$('mMenu').textContent='O código tem 4 letras';return}
@@ -1024,7 +1037,7 @@ function playFx(m){
   if(m.k==='life'){charFx(m.id,'life');floatText(m.id,m.dead?'💀 eliminado':'-1 ❤️','#ffb3c0');sfx.life();const p=S&&S.players.find(x=>x.id===m.id);hint((p?p.name:'')+' perdeu uma vida — '+m.msg,true)}
 }
 
-// =============== IMPÉRIO IMOBILIÁRIO (Banco Imobiliário) ===============
+// =============== MASTER IMOBILIÁRIO (Banco Imobiliário) ===============
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'-':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR');
 const GRP={brown:'#8b4513',lblue:'#5bc0eb',pink:'#d63384',orange:'#fd7e14',red:'#e03131',yellow:'#fcc419',green:'#2f9e44',dblue:'#1c4fd6'};
@@ -1069,7 +1082,7 @@ const BRD=[
  ['co','Cia. de Aviação',200,50*K,'✈️'],
  ['card','Sorte ou Revés'],
  ['prop','Leblon',350,'dblue',[35,175,500,1100,1300,1500]],
- ['tax','Taxa de Luxo',100],
+ ['bonus','Taxa de Lucro',100], // o Banco Master paga ao jogador
  ['prop','Jardins',400,'dblue',[50,200,600,1400,1700,2000]],
 ];
 const SQ=BRD.map((b,i)=>b[0]==='co'?{i,t:'co',n:b[1],price:b[2]*K,mult:b[3],ic:b[4]}:{i,t:b[0],n:b[1],price:(b[2]||0)*K,g:b[3],r:b[4]&&b[4].map(x=>x*K)});
@@ -1111,7 +1124,9 @@ function pctOwned(){return Math.round(BUYABLE.filter(i=>S.m.own[i]).length/BUYAB
 function anyBuildings(){return BUYABLE.some(i=>S.m.own[i]&&S.m.own[i].h>0)}
 // negociar só vale pra quem caiu no terreno de alguém e está devendo o aluguel (acordo com o dono)
 function tradeUnlocked(id){const M=S.m,c=curP();return !!(M.stage==='pay'&&M.due&&M.due.id===id&&M.due.to&&c&&c.id===id&&S.players.some(q=>q.id===M.due.to&&q.alive))}
-function tradeable(id,i){const o=S.m.own[i];return o&&o.o===id&&!groupHasBuildings(i)}
+// no acordo vale qualquer terreno ou empresa sua; as casas/hotel do terreno vão junto
+function tradeable(id,i){const o=S.m.own[i];return !!(o&&o.o===id)}
+const propVal=i=>{const o=S.m.own[i];return(o&&o.mort?SQ[i].price/2:SQ[i].price)+(o&&SQ[i].t==='prop'?(o.h||0)*HC[SQ[i].g]:0)};
 function netWorth(id){let w=S.m.cash[id];for(const i of BUYABLE){const o=S.m.own[i];if(o&&o.o===id){w+=o.mort?SQ[i].price/2:SQ[i].price;if(SQ[i].t==='prop')w+=o.h*HC[SQ[i].g]}}return w}
 const curP=()=>S.players[S.turn];
 const pname=id=>{const p=S.players.find(p=>p.id===id);return p?p.name:'?'};
@@ -1122,26 +1137,26 @@ function mlog(t){S.m.log.unshift(t);S.m.log=S.m.log.slice(0,40)}
 function pop(ic,txt,kind){mlog(ic+' '+txt);fx({k:'pop',ic,txt,kind:kind||''})}
 function bank(id,d){S.m.cash[id]+=d;fx({k:'money',id,d})}
 function payTo(from,to,amt){S.m.cash[from]-=amt;S.m.cash[to]+=amt;fx({k:'money',id:from,d:-amt,peer:to});fx({k:'money',id:to,d:amt,peer:from})}
-function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, empresas ou terrenos pro Banco.`,'bad')}
+function debtCheck(id){if(S.m.cash[id]<0)pop('⚠️',`${pname(id)} está devendo ${money(-S.m.cash[id])}! Venda casas, empresas ou terrenos pro Banco Master.`,'bad')}
 function monoStart(){
-  const start=+$('sMoney').value,unlock=0;
+  const start=+$('sMoney').value,unlock=0,botDeal=($('sBotDeal')||{}).value||'esperto';
   S.players.sort(()=>Math.random()-.5);
   const used=new Set();
   S.players.forEach(p=>{let c=p.skin&&p.skin.token;if(!c||used.has(c))c=TOKENC.find(x=>!used.has(x));used.add(c);p.token=c;p.alive=true;p.score=0});
-  const M={own:{},pos:{},cash:{},jail:{},jcard:{},stage:'roll',dice:[1,1],rollSeq:0,start,unlock,trade:null,tradeSeq:0,log:[],seq:0,mv:null,deck:shuffle([...CARDS.keys()]),cardSeq:0,opts:[],path:[],turnSeq:0};
+  const M={botDeal,own:{},pos:{},cash:{},jail:{},jcard:{},stage:'roll',dice:[1,1],rollSeq:0,start,unlock,trade:null,tradeSeq:0,log:[],seq:0,mv:null,deck:shuffle([...CARDS.keys()]),cardSeq:0,opts:[],path:[],turnSeq:0};
   S.players.forEach(p=>{M.pos[p.id]=0;M.cash[p.id]=start;M.jail[p.id]=0;M.jcard[p.id]=0});
   Object.assign(S,{phase:'playing',turn:0,winner:null,m:M});S.round++;
-  pop('🎲',`Partida começou! Cada um recebeu ${money(start)} do Banco. ${S.players[0].name} começa.`);
+  pop('🎲',`Partida começou! Cada um recebeu ${money(start)} do Banco Master. ${S.players[0].name} começa.`);
 }
 function moveTo(p,dest,walk=true){const M=S.m,from=M.pos[p.id];
   if(walk){let j=from;while(j!==dest){j=(j+1)%40;M.path.push(j)}}
-  if(walk&&dest<from){bank(p.id,GO_PAY);pop('🏁',`${p.name} passou pelo Início e recebeu ${money(GO_PAY)} do Banco`,'good')}
+  if(walk&&dest<from){bank(p.id,GO_PAY);pop('🏁',`${p.name} passou pelo Início e recebeu ${money(GO_PAY)} do Banco Master`,'good')}
   M.pos[p.id]=dest;M.seq++;M.mv={id:p.id,from,to:dest,walk,seq:M.seq};
   return walk?((dest-from+40)%40)*190+450:450}
 function later(ms,fn){const r=S.round;setTimeout(()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='mono')return;fn();changed()},ms)}
 function walk(p,steps,sum){S.m.stage='moving';later(1300,()=>{const d=moveTo(p,(S.m.pos[p.id]+steps)%40);later(d,()=>land(p,sum))})}
 function sendJail(p){const M=S.m;M.pos[p.id]=10;M.jail[p.id]=1;M.seq++;M.mv={id:p.id,from:10,to:10,walk:false,seq:M.seq};fx({k:'jail',id:p.id});
-  pop('🚔',`${p.name} foi preso! Só sai tirando dados iguais (3 tentativas) ou com Habeas Corpus.`,'bad');endTurn(p)}
+  pop('🚔',`${p.name} foi preso! Tem 3 tentativas pra tirar dados iguais (ou usa o Habeas Corpus); errou as 3, sai na 4ª vez.`,'bad');endTurn(p)}
 // fim da jogada: popup pra todos e passa a vez sozinho em 3s
 function endTurn(p){const M=S.m;M.opts=[];
   if(p.alive&&M.cash[p.id]<0){M.stage='debt';return}
@@ -1157,15 +1172,16 @@ function land(p,sum){const M=S.m,i=M.pos[p.id],s=SQ[i];
       else{const r=rentFor(i,sum);return askPay(p,r,o.o,`aluguel de ${s.n}${s.t==='co'?` (dados ${sum} × ${money(s.mult)})`:''}`)}
       return offer(p)}}
   else if(s.t==='tax')return askPay(p,s.price,null,s.n);
+  else if(s.t==='bonus'){bank(p.id,s.price);pop('🤑',`${p.name} parou na ${s.n} e recebeu ${money(s.price)} do Banco Master!`,'good')}
   else if(s.t==='gojail')return sendJail(p);
   else if(s.t==='card')return drawCard(p,sum);
   offer(p)}
 function askPay(p,amt,to,why){const M=S.m;M.due={id:p.id,amt,to,why};M.stage='pay';
-  pop('🧾',`${p.name} precisa pagar ${money(amt)} ${to?'para '+pname(to):'ao Banco'} — ${why}`,'bad');
+  pop('🧾',`${p.name} precisa pagar ${money(amt)} ${to?'para '+pname(to):'ao Banco Master'} — ${why}`,'bad');
   M.paySeq=(M.paySeq||0)+1;const ps=M.paySeq;
   later(45000,()=>{const D=S.m.due;if(S.m.stage==='pay'&&S.m.paySeq===ps&&D&&S.m.cash[p.id]>=D.amt)doPay(p)})}
 function doPay(p){const M=S.m,D=M.due;if(D.to)payTo(p.id,D.to,D.amt);else bank(p.id,-D.amt);
-  pop('💸',`${p.name} pagou ${money(D.amt)} ${D.to?'para '+pname(D.to):'ao Banco'} — ${D.why}`,'bad');M.due=null;if(M.trade&&M.trade.from===p.id)M.trade=null;offer(p)}
+  pop('💸',`${p.name} pagou ${money(D.amt)} ${D.to?'para '+pname(D.to):'ao Banco Master'} — ${D.why}`,'bad');M.due=null;if(M.trade&&M.trade.from===p.id)M.trade=null;offer(p)}
 // opções de compra: o lugar onde parou ou UM lugar por onde passou
 function offer(p){const M=S.m,here=M.pos[p.id],seen=new Set(),opts=[];
   if(BUYABLE.includes(here)&&!M.own[here])opts.push({k:'buy',i:here});
@@ -1189,9 +1205,19 @@ function drawCard(p,sum){const M=S.m;if(!M.deck.length)M.deck=shuffle([...CARDS.
 function nextMono(){const n=S.players.length;for(let k=1;k<=n;k++){const j=(S.turn+k)%n;if(S.players[j].alive){S.turn=j;break}}const M=S.m;M.stage='roll';M.opts=[];M.path=[];M.turnSeq++}
 function checkMonoOver(){const al=S.players.filter(p=>p.alive);if(al.length<=1){endMono(al[0]&&al[0].id);return true}return false}
 function endMono(w){S.phase='over';S.winner=w||[...S.players].filter(p=>p.alive).sort((a,b)=>netWorth(b.id)-netWorth(a.id))[0]?.id||null;mlog('🏁 Fim de jogo!')}
-function bankrupt(p){const M=S.m;p.alive=false;for(const i of BUYABLE){const o=M.own[i];if(o&&o.o===p.id)delete M.own[i]}
+// falência: o Banco Master vende tudo do falido (casas, terrenos e empresas pela metade) e, se ele devia
+// aluguel a alguém, repassa o que der (até o valor da dívida) pra esse jogador. O que faltar ninguém cobre.
+function bankrupt(p,D){const M=S.m;let got=0;
+  for(const i of BUYABLE){const o=M.own[i];if(o&&o.o===p.id){got+=sellVal(i)+(SQ[i].t==='prop'?(o.h||0)*HC[SQ[i].g]/2:0);delete M.own[i]}}
+  if(got)bank(p.id,got);
+  const cr=D&&D.to&&S.players.find(q=>q.id===D.to&&q.alive&&q.id!==p.id);
+  if(cr){const pay=Math.min(Math.max(0,M.cash[p.id]),D.amt);if(pay>0)payTo(p.id,cr.id,pay);
+    pop('💀',`${p.name} faliu devendo ${money(D.amt)} a ${cr.name}. O Banco Master tomou tudo dele (${money(pay)}) e repassou pra ${cr.name}`+(pay<D.amt?` — os ${money(D.amt-pay)} que faltaram ficaram de prejuízo.`:'.'),'bad')}
+  else pop('💀',`${p.name} faliu! O Banco Master tomou tudo e as propriedades voltaram pra ele.`,'bad');
+  if(M.cash[p.id]>0)bank(p.id,-M.cash[p.id]); // sobra (se tiver) fica com o Banco Master
+  p.alive=false;
   if(M.trade&&(M.trade.from===p.id||M.trade.to===p.id))M.trade=null;
-  fx({k:'broke',id:p.id});pop('💀',`${p.name} faliu! As propriedades voltaram para o Banco.`,'bad');
+  fx({k:'broke',id:p.id});
   if(!checkMonoOver()&&curP().id===p.id)nextMono()}
 function cleanOffer(o){o=o||{};return{money:Math.max(0,Math.floor(+o.money||0)),props:Array.isArray(o.props)?o.props.map(Number).filter(i=>BUYABLE.includes(i)).slice(0,28):[]}}
 function monoAction(m){
@@ -1202,11 +1228,12 @@ function monoAction(m){
     case'm_roll':if(!isCur||M.stage!=='roll'||!p.alive||M.cash[p.id]<0)return;{
       const a=1+(Math.random()*6|0),b=1+(Math.random()*6|0),dbl=a===b,sum=a+b;M.dice=[a,b];M.rollSeq++;M.path=[];
       fx({k:'dice',a,b,id:p.id,seq:M.rollSeq});mlog(`🎲 ${p.name} tirou ${a} + ${b} = ${sum}`);
+      // prisão: jail=1..3 → tentativa 1..3 de tirar dados iguais; jail=4 → já errou as 3, nessa 4ª vez sai e anda
       if(M.jail[p.id]){
-        if(dbl){M.jail[p.id]=0;later(900,()=>pop('🔓',`${p.name} tirou dados iguais (${a} e ${a}) e saiu da prisão!`,'good'));walk(p,sum,sum)}
-        else{M.jail[p.id]++;const tries=M.jail[p.id]-1;
-          if(tries>=3){M.jail[p.id]=0;later(900,()=>pop('🚪',`${p.name} cumpriu a pena (3 tentativas) e saiu da prisão`));walk(p,sum,sum)}
-          else{M.stage='moving';later(900,()=>{pop('🔒',`${p.name} não tirou dados iguais e continua preso (tentativa ${tries}/3)`);endTurn(p)})}}
+        if(M.jail[p.id]>3){M.jail[p.id]=0;later(900,()=>pop('🚪',`${p.name} cumpriu a pena (errou as 3 tentativas) e saiu da prisão`));walk(p,sum,sum)}
+        else if(dbl){M.jail[p.id]=0;later(900,()=>pop('🔓',`${p.name} tirou dados iguais (${a} e ${a}) e saiu da prisão!`,'good'));walk(p,sum,sum)}
+        else{const tries=M.jail[p.id];M.jail[p.id]++;
+          M.stage='moving';later(900,()=>{pop('🔒',`${p.name} não tirou dados iguais e continua preso (tentativa ${tries}/3)${tries>=3?' — na próxima vez ele sai':''}`);endTurn(p)})}
       }else walk(p,sum,sum);
     }break;
     case'm_jcard':if(!isCur||M.stage!=='roll'||!M.jail[p.id]||!M.jcard[p.id])return;M.jcard[p.id]--;M.jail[p.id]=0;M.deck.push(CARDS.findIndex(c=>c.free));pop('⚖️',`${p.name} usou o Habeas Corpus e saiu da prisão!`,'good');break;
@@ -1221,17 +1248,18 @@ function monoAction(m){
     case'm_build_old':if(!canBuild(p.id,sq)||M.stage==='moving')return;{const s=SQ[sq],hotel=M.own[sq].h===4;bank(p.id,-HC[s.g]);M.own[sq].h++;fx({k:'build',id:p.id,i:sq});
       pop(hotel?'🏨':'🏠',`${p.name} construiu ${hotel?'um hotel':'uma casa'} em ${s.n} (${money(HC[s.g])})`,'good')}break;
     case'm_sell':if(!canSell(p.id,sq)||M.stage==='moving')return;M.own[sq].h--;bank(p.id,HC[SQ[sq].g]/2);pop('🔨',`${p.name} vendeu uma construção em ${SQ[sq].n} por ${money(HC[SQ[sq].g]/2)}`);break;
-    case'm_sellprop':if(!canSellProp(p.id,sq)||M.stage==='moving')return;{const s=SQ[sq],v=sellVal(sq);delete M.own[sq];bank(p.id,v);pop('🏦',`${p.name} vendeu ${s.t==='co'?'a empresa ':'o terreno '}${s.n} para o Banco por ${money(v)}`)}break;
+    case'm_sellprop':if(!canSellProp(p.id,sq)||M.stage==='moving')return;{const s=SQ[sq],v=sellVal(sq);delete M.own[sq];bank(p.id,v);pop('🏦',`${p.name} vendeu ${s.t==='co'?'a empresa ':'o terreno '}${s.n} para o Banco Master por ${money(v)}`)}break;
     case'm_unmort':if(!canUnmortgage(p.id,sq)||M.stage==='moving')return;M.own[sq].mort=false;bank(p.id,-unmortCost(sq));pop('🏦',`${p.name} resgatou ${SQ[sq].n} por ${money(unmortCost(sq))}`);break;
-    case'm_broke':if(!inDebt(p.id)||(M.stage==='moving'&&isCur))return;M.due=null;bankrupt(p);break;
+    case'm_broke':if(!inDebt(p.id)||(M.stage==='moving'&&isCur))return;{const D=M.stage==='pay'&&M.due&&M.due.id===p.id?M.due:null;M.due=null;bankrupt(p,D)}break;
     // acordo: só quem caiu no terreno de alguém e deve o aluguel; oferece propriedades/dinheiro ao dono no lugar do aluguel
     case'm_offer':{if(!tradeUnlocked(p.id)||M.trade||!p.alive)return;const to=S.players.find(q=>q.id===M.due.to&&q.alive&&q.id!==p.id);if(!to)return;
       const give=cleanOffer(m.give),want={money:0,props:[]};
       if(!give.props.every(i=>tradeable(p.id,i))||give.money>M.cash[p.id])return;
       if(!give.money&&!give.props.length)return;
-      M.tradeSeq++;M.trade={seq:M.tradeSeq,from:p.id,to:to.id,give,want,debt:M.due.amt,paySeq:M.paySeq};fx({k:'offer',id:p.id,to:to.id});pop('🤝',`${p.name} propôs um acordo a ${to.name} pela dívida de ${money(M.due.amt)}`)}break;
+      M.tradeSeq++;M.trade={seq:M.tradeSeq,from:p.id,to:to.id,give,want,debt:M.due.amt,paySeq:M.paySeq,at:Date.now()};fx({k:'offer',id:p.id,to:to.id});pop('🤝',`${p.name} propôs um acordo a ${to.name} pela dívida de ${money(M.due.amt)}`)}break;
     case'm_accept':case'm_reject':{const T=M.trade;if(!T)return;
-      if(m.t==='m_reject'){if(T.to!==p.id&&T.from!==p.id)return;pop('❌',`Acordo entre ${pname(T.from)} e ${pname(T.to)} ${T.from===p.id?'cancelado':'recusado'}`);M.trade=null;break}
+      const why=p.bot&&m.why?' — '+String(m.why).slice(0,160):'';
+      if(m.t==='m_reject'){if(T.to!==p.id&&T.from!==p.id)return;pop('❌',`Acordo entre ${pname(T.from)} e ${pname(T.to)} ${T.from===p.id?'cancelado':'recusado'}${why}`);M.trade=null;break}
       if(T.to!==p.id)return;
       const D=M.due,deb=S.players.find(q=>q.id===T.from);
       const ok=D&&M.stage==='pay'&&D.id===T.from&&D.to===T.to&&M.paySeq===T.paySeq&&T.give.props.every(i=>tradeable(T.from,i))&&M.cash[T.from]>=T.give.money;
@@ -1239,7 +1267,7 @@ function monoAction(m){
       T.give.props.forEach(i=>M.own[i].o=T.to);
       if(T.give.money)payTo(T.from,T.to,T.give.money);
       fx({k:'deal',id:T.from,to:T.to});const pl=[...T.give.props.map(i=>SQ[i].n),T.give.money?money(T.give.money):null].filter(Boolean).join(', ');
-      pop('✅',`${pname(T.to)} aceitou o acordo: recebeu ${pl} e a dívida de ${money(T.debt)} de ${pname(T.from)} foi quitada!`,'good');
+      pop('✅',`${pname(T.to)} aceitou o acordo: recebeu ${pl} e a dívida de ${money(T.debt)} de ${pname(T.from)} foi quitada!${why}`,'good');
       M.trade=null;M.due=null;offer(deb)}break;
     case'm_finish':if(p.id!==S.host)return;endMono();break;
   }
@@ -1270,13 +1298,13 @@ function drawBoardTex(){const P=2048/13,c=document.createElement('canvas');c.wid
     if(s.t==='prop'){g.fillStyle=GRP[s.g];g.fillRect(-P/2,-P,P,.45*P);g.strokeRect(-P/2,-P,P,.45*P)}
     g.fillStyle='#111';g.font='bold 25px Fredoka, sans-serif';
     const lines=wrapText(g,s.n.toUpperCase(),P-12);lines.forEach((l,k)=>g.fillText(l,0,-.3*P+k*28));
-    const em=s.t==='co'?s.ic:{card:'❓',tax:'💰'}[s.t];
+    const em=s.t==='co'?s.ic:{card:'❓',tax:'💰',bonus:'🤑'}[s.t];
     if(em){g.font='54px sans-serif';g.fillText(em,0,.3*P)}
-    if(s.price){g.fillStyle='#111';g.font='bold 22px Fredoka, sans-serif';g.fillText(money(s.price),0,.78*P)}
+    if(s.price){g.fillStyle=s.t==='bonus'?'#2b8a3e':'#111';g.font='bold 22px Fredoka, sans-serif';g.fillText((s.t==='bonus'?'+':s.t==='tax'?'−':'')+money(s.price),0,.78*P)}
     if(s.t==='co'){g.font='bold 19px Fredoka, sans-serif';g.fillStyle='#c92a2a';g.fillText('dados × '+s.mult/K+' mil',0,.56*P)}
     g.restore()}
   g.lineWidth=14;g.strokeRect(7,7,2034,2034);g.lineWidth=8;g.strokeRect(2*P,2*P,9*P,9*P);
-  g.save();g.translate(1024,1024);g.rotate(-Math.PI/4);g.fillStyle='#c92a2a';g.font='bold 120px Fredoka, sans-serif';g.fillText('IMPÉRIO',0,-70);g.fillStyle='#1d2b1f';g.font='bold 86px Fredoka, sans-serif';g.fillText('IMOBILIÁRIO',0,50);g.restore();
+  g.save();g.translate(1024,1024);g.rotate(-Math.PI/4);g.fillStyle='#c92a2a';g.font='bold 120px Fredoka, sans-serif';g.fillText('MASTER',0,-70);g.fillStyle='#1d2b1f';g.font='bold 86px Fredoka, sans-serif';g.fillText('IMOBILIÁRIO',0,50);g.restore();
   g.save();g.translate(1024+330,1024+330);g.rotate(-Math.PI/4);g.fillStyle='#ffe066';g.fillRect(-150,-90,300,180);g.strokeRect(-150,-90,300,180);g.fillStyle='#1d2b1f';g.font='bold 34px Fredoka, sans-serif';g.fillText('SORTE OU',0,-20);g.fillText('REVÉS ❓',0,25);g.restore();
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
 function pipTex(n){return canvasTex(64,64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#c92a2a';const P={1:[[32,32]],2:[[18,18],[46,46]],3:[[16,16],[32,32],[48,48]],4:[[18,18],[46,18],[18,46],[46,46]],5:[[16,16],[48,16],[32,32],[16,48],[48,48]],6:[[18,14],[46,14],[18,32],[46,32],[18,50],[46,50]]}[n];P.forEach(([x,y])=>{g.beginPath();g.arc(x,y,6.5,0,7);g.fill()})})}
@@ -1284,9 +1312,28 @@ const DFACE={1:[0,0],6:[Math.PI,0],2:[-Math.PI/2,0],5:[Math.PI/2,0],3:[0,Math.PI
 function ensureBoard(){if(boardG)return;boardG=new THREE.Group();scene.add(boardG);
   const base=box(BW+.34,.035,BW+.34,lam('#1f4fbf'));base.position.y=BOARD_Y-.011;base.castShadow=false;boardG.add(base);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(BW,BW),new THREE.MeshLambertMaterial({map:drawBoardTex()}));pl.rotation.x=-Math.PI/2;pl.position.y=BOARD_Y+.012;pl.material.color.setScalar(.72);pl.material.polygonOffset=true;pl.material.polygonOffsetFactor=-1;pl.receiveShadow=true;boardG.add(pl);boardG.userData.plane=pl;
-  dynG=new THREE.Group();boardG.add(dynG);
+  dynG=new THREE.Group();boardG.add(dynG);boardG.add(makeBankMaster());
   const mats=[3,4,1,6,2,5].map(n=>new THREE.MeshLambertMaterial({map:pipTex(n)}));
   for(let k=0;k<2;k++){const outer=new THREE.Group(),d=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,.34),mats);d.castShadow=true;outer.add(d);outer.position.set(k?.3:-.3,BOARD_Y+.17,1.2);boardG.add(outer);dice.push({outer,d,anim:null})}}
+// 🏦 Banco Master: predinho no canto de dentro do tabuleiro (as notas do Banco saem e chegam nele)
+const BANK_XY=[4.15,4.15];
+function makeBankMaster(){const G=new THREE.Group(),S0=.62,stone=lam('#f1e9d8'),gold=lam('#e0b23a'),dark=lam('#2a3550');
+  const add=(m,x,y,z)=>{m.position.set(x,y,z);G.add(m);return m};
+  add(box(S0*1.25,.035,S0*1.25,lam('#b9b2a2')),0,.018,0); // calçada
+  add(box(S0*1.1,.04,S0*.95,stone),0,.055,0);add(box(S0*1.02,.04,S0*.87,stone),0,.095,0); // degraus
+  add(box(S0*.86,.3,S0*.62,lam('#e6dcc6')),0,.26,-.02); // prédio
+  for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.028,.032,.3,10),lam('#fffaf0'));c.castShadow=true;add(c,(k-1.5)*S0*.24,.26,S0*.33)} // colunas
+  for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.028,.032,.3,10),lam('#fffaf0'));c.castShadow=true;add(c,sx*S0*.36,.26,-S0*.33)}
+  add(box(.1,.16,.012,dark),0,.19,S0*.31+.003); // porta
+  const sign=canvasTex(256,64,g=>{g.fillStyle='#14213d';g.fillRect(0,0,256,64);g.strokeStyle='#e0b23a';g.lineWidth=5;g.strokeRect(3,3,250,58);g.fillStyle='#ffd43b';g.textAlign='center';g.textBaseline='middle';g.font='bold 30px Fredoka, sans-serif';g.fillText('BANCO MASTER',128,34)});
+  sign.magFilter=THREE.LinearFilter;const sm=new THREE.MeshLambertMaterial({map:sign}),sd=lam('#14213d');
+  add(new THREE.Mesh(new THREE.BoxGeometry(S0*1.0,.09,S0*.8),[sd,sd,gold,gold,sm,sm]),0,.455,0); // letreiro (frente e trás)
+  const sideS=new THREE.Mesh(new THREE.BoxGeometry(S0*.8,.09,.005),[sd,sd,sd,sd,sm,sm]);sideS.rotation.y=Math.PI/2;add(sideS,S0*.503,.455,0); // letreiro dos lados
+  const sideS2=sideS.clone();add(sideS2,-S0*.503,.455,0);
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(.001,S0*.62,.2,4,1),lam('#c9a227'));roof.rotation.y=Math.PI/4;roof.scale.set(1.15,1,.95);roof.castShadow=true;add(roof,0,.6,0); // telhado
+  G.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  const v=b2w(BANK_XY[0],BANK_XY[1]);G.position.set(v.x,BOARD_Y+.012,v.z);G.rotation.y=Math.PI/4; // de frente pro meio do tabuleiro
+  return G}
 function makeToken(color){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color});
   const ring=new THREE.Mesh(new THREE.CylinderGeometry(.175,.185,.035,20),lam('#111'));ring.position.y=.017;g.add(ring);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.06,16),m);b.position.y=.05;g.add(b);
@@ -1353,7 +1400,7 @@ function animMono(dt,t){if(!boardG||!boardG.visible)return;animFly(dt);animTurnR
 
 // ---------- dinheiro (notas) e cartas de cada jogador na mesa ----------
 const DEN=[1000,5000,10000,50000,100000,500000],DENC={1000:'#eef1f4',5000:'#ffc2d6',10000:'#b9f0c2',50000:'#a5d8ff',100000:'#ffe066',500000:'#ffb38a'};
-const DEN_START={1000:8,5000:10,10000:10,50000:0,100000:8,500000:2},START_SUM=1958000,MY=1.895,BANK_POS=new THREE.Vector3(0,BOARD_Y+.15,0);
+const DEN_START={1000:8,5000:10,10000:10,50000:0,100000:8,500000:2},START_SUM=1958000,MY=1.895,BANK_POS=b2w(BANK_XY[0],BANK_XY[1],.4);
 let wal={},walHide={},walRound=-1,mFly=[];const mTab=new Map(),billMats={},deedMats={},cntTex={};
 const pileGeo=new THREE.BoxGeometry(.48,1,.24).translate(0,.5,0),flyGeo=new THREE.BoxGeometry(.48,.008,.24),cardGeo=new THREE.BoxGeometry(.58,.008,.77);
 const denLbl=d=>d>=1000?d/1000+' MIL':d;
@@ -1458,13 +1505,14 @@ function onBoardClick(e){if(!S||S.game!=='mono'||S.phase!=='playing'||!boardG)re
 const sqHead=s=>`<div class="sqHead" style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}">${s.ic?s.ic+' ':''}${esc(s.n)}</div>`;
 // texto da carta (escritura): preço, aluguéis, casa e hipoteca
 function sqInfo(i){const s=SQ[i];let h='';
-  if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Banco compra de volta por ${money(s.price/2)}</div>`}
-  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${money(s.mult)}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Banco compra de volta por ${money(s.price/2)}</div>`;
-  else if(s.t==='tax')h+=`<div>Pague <b>${money(s.price)}</b> ao Banco.</div>`;
+  if(s.t==='prop'){h+=`<div>Preço: <b>${money(s.price)}</b></div><table>${['Aluguel','Com 1 casa','Com 2 casas','Com 3 casas','Com 4 casas','Com hotel'].map((l,k)=>`<tr><td>${l}</td><td>${money(s.r[k])}</td></tr>`).join('')}</table><div class="mut">Grupo completo sem casas: aluguel em dobro<br>Casa/hotel: ${money(HC[s.g])} · Banco Master compra de volta por ${money(s.price/2)}</div>`}
+  else if(s.t==='co')h+=`<div>Preço: <b>${money(s.price)}</b></div><div style="margin:6px 0">Aluguel: <b>valor dos dados × ${money(s.mult)}</b></div><div class="mut">Ex.: tirou 7 → paga ${money(7*s.mult)}<br>Banco Master compra de volta por ${money(s.price/2)}</div>`;
+  else if(s.t==='tax')h+=`<div>Pague <b>${money(s.price)}</b> ao Banco Master.</div>`;
+  else if(s.t==='bonus')h+=`<div>Lucro! O Banco Master te paga <b>${money(s.price)}</b>.</div>`;
   else if(s.t==='card')h+='<div>Puxe uma carta de Sorte ou Revés.</div>';
   else if(s.t==='go')h+=`<div>Receba ${money(GO_PAY)} sempre que passar aqui.</div>`;
   else if(s.t==='gojail')h+='<div>Vá direto para a prisão.</div>';
-  else if(s.t==='jail')h+='<div>Só visitando… ou preso! Preso não recebe aluguel. Pra sair: dados iguais (3 tentativas) ou Habeas Corpus.</div>';
+  else if(s.t==='jail')h+='<div>Só visitando… ou preso! Preso não recebe aluguel. Pra sair: dados iguais (3 tentativas; errou as 3, sai na 4ª vez) ou Habeas Corpus.</div>';
   else h+='<div>Descanse, nada acontece aqui.</div>';
   return h}
 function showSq(i){const s=SQ[i],o=S.m.own[i],el=$('mSq');let h=sqHead(s)+'<div class="sqBody">'+sqInfo(i);
@@ -1479,10 +1527,10 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
   let info='',b='';
   if(!me||!me.alive)info=me?'Você faliu 💀 — acompanhe a partida':'Assistindo';
   else if(mine){
-    if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}. Venda casas, empresas ou terrenos pro Banco — a vez só passa quando ficar positivo.`;
-    else if(M.stage==='roll')info=M.jail[myId]?`🔒 Você está preso (tentativa ${M.jail[myId]}/3). Tire dados iguais${M.jcard[myId]?' ou use o Habeas Corpus':''}.`:'Sua vez! Jogue os dados 🎲';
+    if(myCash<0)info=`⚠️ Você está devendo ${money(-myCash)}. Venda casas, empresas ou terrenos pro Banco Master — a vez só passa quando ficar positivo.`;
+    else if(M.stage==='roll')info=M.jail[myId]?(M.jail[myId]>3?'🚪 Você errou as 3 tentativas e cumpriu a pena: jogue os dados pra sair da prisão 🎲':`🔒 Você está preso (tentativa ${M.jail[myId]}/3). Tire dados iguais${M.jcard[myId]?' ou use o Habeas Corpus':''}.`):'Sua vez! Jogue os dados 🎲';
     else if(M.stage==='moving')info='Andando…';
-    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Venda casas, empresas ou terrenos pro Banco, proponha um acordo${M.due.to?' a '+esc(pname(M.due.to)):''} ou declare falência.`;
+    else if(M.stage==='pay'&&M.due)info=myCash>=M.due.amt?`🧾 Você precisa pagar <b>${money(M.due.amt)}</b> ${M.due.to?'para '+esc(pname(M.due.to)):'ao Banco Master'} (${esc(M.due.why)})`:`⚠️ Você precisa pagar <b>${money(M.due.amt)}</b> mas só tem ${money(myCash)}. Venda casas, empresas ou terrenos pro Banco Master, proponha um acordo${M.due.to?' a '+esc(pname(M.due.to)):''} ou declare falência.`;
     else if(M.stage==='buy')info='Escolha o que comprar 👇';
     else info='Passando a vez…';
     if(M.stage==='roll')b+=btn('🎲 Jogar dados','roll',myCash<0,'acc big');
@@ -1498,8 +1546,8 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
       bt+=`<button data-a="sellprop" data-i="${i}" ${o.h>0?'disabled title="Venda as casas desse terreno antes"':'class="sv"'}>🏦 Vender ${s.t==='co'?'empresa':'terreno'} +${money(sellVal(i))}</button>`;
       return`<div class="dl"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i><span><b>${s.ic?s.ic+' ':''}${esc(s.n)}</b>${o.h?` <small>${o.h===5?'🏨':'🏠'.repeat(o.h)}</small>`:''}</span>${bt}</div>`}).join('')||'<div class="mut" style="padding:8px 0">Você não tem mais nada pra vender.</div>';
     setH('mDebt',`<div class="dTop"><b style="font-size:19px">⚠️ Você está devendo!</b><button data-a="min">Minimizar</button></div>
-      <div style="margin:4px 0">${D?`Precisa pagar <b>${money(D.amt)}</b> ${D.to?'para '+esc(pname(D.to)):'ao Banco'} (${esc(D.why)}) e tem ${money(myCash)}.`:`Seu saldo está em <b class="neg">${money(myCash)}</b>.`} Faltam <b class="neg">${money(need)}</b>.</div>
-      <div class="mut" style="font-size:12px;margin-bottom:4px">Venda casas, empresas ou terrenos inteiros pro Banco até cobrir a dívida. O Banco paga metade do valor da casa e metade do preço do terreno/empresa. Terreno só pode ser vendido depois de vender as casas dele.</div>${rows}
+      <div style="margin:4px 0">${D?`Precisa pagar <b>${money(D.amt)}</b> ${D.to?'para '+esc(pname(D.to)):'ao Banco Master'} (${esc(D.why)}) e tem ${money(myCash)}.`:`Seu saldo está em <b class="neg">${money(myCash)}</b>.`} Faltam <b class="neg">${money(need)}</b>.</div>
+      <div class="mut" style="font-size:12px;margin-bottom:4px">Venda casas, empresas ou terrenos inteiros pro Banco Master até cobrir a dívida. O Banco Master paga metade do valor da casa e metade do preço do terreno/empresa. Terreno só pode ser vendido depois de vender as casas dele.${D&&D.to?` Se falir, o Banco Master vende tudo seu e repassa pra ${esc(pname(D.to))} o que der (até ${money(D.amt)}).`:''}</div>${rows}
       <div class="row" style="margin-top:10px;flex-wrap:wrap">${tradeUnlocked(myId)?btn('🤝 Propor acordo a '+esc(pname(D.to)),'trade',!!M.trade,'acc'):''}${btn('💀 Declarar falência','broke',false,'bad')}</div>`);
     $('mDebt').classList.remove('hide')}else $('mDebt').classList.add('hide');
   if(debt&&debtMin)b+=btn('⚠️ Opções da dívida','debt',false,'acc');
@@ -1523,11 +1571,11 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
   for(const i of mine2){const s=SQ[i],o=M.own[i];
     side+=`<div class="pr"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i><span>${esc(s.n)}${o.h?` <small>${o.h===5?'🏨':'🏠'.repeat(o.h)}</small>`:''}${o.mort?' <small class="neg">hipotecada</small>':''}</span>`+
       (s.t==='prop'?`<button data-a="sell" data-i="${i}" title="Vender construção" ${canSell(myId,i)?'':'disabled'}>−</button>`:'')+
-      (inDebt(myId)?`<button data-a="sellprop" data-i="${i}" title="Vender pro Banco (+${money(sellVal(i))})" ${canSellProp(myId,i)?'':'disabled'}>Vender</button>`:'')+`</div>`}
+      (inDebt(myId)?`<button data-a="sellprop" data-i="${i}" title="Vender pro Banco Master (+${money(sellVal(i))})" ${canSellProp(myId,i)?'':'disabled'}>Vender</button>`:'')+`</div>`}
   side+='</div>';setH('mSide',side);
   // proposta pendente
   const T=M.trade,el=$('mOffer');
-  if(T&&(T.to===myId||T.from===myId)){const pl=(o)=>[...o.props.map(i=>esc(SQ[i].n)+(M.own[i]&&M.own[i].mort?' (hip.)':'')),o.money?money(o.money):null].filter(Boolean).join(', ')||'nada';
+  if(T&&(T.to===myId||T.from===myId)){const pl=(o)=>[...o.props.map(i=>esc(SQ[i].n)+(M.own[i]&&M.own[i].h?' '+(M.own[i].h===5?'🏨':'🏠'.repeat(M.own[i].h)):'')+(M.own[i]&&M.own[i].mort?' (hip.)':'')),o.money?money(o.money):null].filter(Boolean).join(', ')||'nada';
     setH('mOffer',T.to===myId?`<b>🤝 ${esc(pname(T.from))} propõe um acordo</b><div>Ele te deve <b>${money(T.debt)}</b> de aluguel e oferece no lugar:</div><div style="margin:4px 0"><b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Aceitando, a dívida fica quitada.</div><div class="row" style="margin-top:8px">${btn('✅ Aceitar','accept',false,'acc')}${btn('❌ Recusar','reject')}</div>`
       :`<b>🤝 Acordo enviado para ${esc(pname(T.to))}</b><div>Pela dívida de ${money(T.debt)} você oferece: <b>${pl(T.give)}</b></div><div class="mut" style="font-size:12px">Esperando a resposta…</div><div style="margin-top:6px">${btn('Cancelar','reject')}</div>`);
     el.classList.remove('hide')}else el.classList.add('hide');
@@ -1536,14 +1584,14 @@ function renderMono(){const M=S.m;if(!M)return;buildMonoUI();ensureBoard();updat
 }
 // acordo pela dívida de aluguel: você oferece propriedades e/ou dinheiro ao dono do terreno no lugar do aluguel
 function openTrade(){const M=S.m;if(!tradeUnlocked(myId))return;const D=M.due,to=D.to,el=$('mTrade');
-  const list=BUYABLE.filter(i=>tradeable(myId,i)).map(i=>{const s=SQ[i],o=M.own[i];return`<label class="ck"><input type="checkbox" data-s="g" value="${i}"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${esc(s.n)} <small class="mut">${o.mort?'hipotecada · vale '+money(s.price/2):'vale '+money(s.price)}</small></label>`}).join('')||'<div class="mut">Nenhuma propriedade pode entrar no acordo (venda as casas do grupo antes).</div>';
+  const list=BUYABLE.filter(i=>tradeable(myId,i)).sort((a,b)=>(SQ[a].t==='co')-(SQ[b].t==='co')||a-b).map(i=>{const s=SQ[i],o=M.own[i];return`<label class="ck"><input type="checkbox" data-s="g" value="${i}"><i style="background:${s.t==='prop'?GRP[s.g]:'#24402a'}"></i>${s.t==='co'?s.ic+' ':'🏘️ '}${esc(s.n)}${o.h?` <small>${o.h===5?'🏨':'🏠'.repeat(o.h)}</small>`:''} <small class="mut">${o.mort?'hipotecada · ':''}vale ${money(propVal(i))}${o.h?' com as casas':''}</small></label>`}).join('')||'<div class="mut">Você não tem terrenos nem empresas pra oferecer.</div>';
   el.innerHTML=`<div class="panel"><b style="font-size:20px">🤝 Propor acordo a ${esc(pname(to))}</b>
-    <div style="margin:6px 0">Você deve <b>${money(D.amt)}</b> de ${esc(D.why)}. Ofereça propriedades e/ou dinheiro no lugar. Se ${esc(pname(to))} aceitar, a dívida fica <b>quitada</b>.</div>
+    <div style="margin:6px 0">Você deve <b>${money(D.amt)}</b> de ${esc(D.why)}. Ofereça terrenos (com as casas que tiverem), empresas e/ou dinheiro no lugar. Se ${esc(pname(to))} aceitar, a dívida fica <b>quitada</b>.</div>
     <div class="tcols" style="grid-template-columns:1fr"><div><b>Você oferece</b>${list}<label>Dinheiro (você tem ${money(Math.max(0,M.cash[myId]))})</label><input id="tGm" type="number" min="0" max="${Math.max(0,M.cash[myId])}" value="0"></div></div>
     <div id="tSum" class="mut" style="margin-top:6px"></div>
     <div class="row" style="margin-top:10px"><button id="tSend" class="acc">Enviar acordo</button><button id="tCancel" style="background:#5a6390">Fechar</button></div></div>`;
   const sum=()=>{const g=[...el.querySelectorAll('input[data-s=g]:checked')].map(x=>+x.value),mo=Math.max(0,+$('tGm').value||0);
-    const v=mo+g.reduce((s,i)=>s+(M.own[i].mort?SQ[i].price/2:SQ[i].price),0);$('tSum').innerHTML=`Sua oferta vale <b>${money(v)}</b> · dívida: <b>${money(D.amt)}</b>`;$('tSend').disabled=!g.length&&!mo||mo>M.cash[myId]};
+    const v=mo+g.reduce((s,i)=>s+propVal(i),0);$('tSum').innerHTML=`Sua oferta vale <b>${money(v)}</b> · dívida: <b>${money(D.amt)}</b>`;$('tSend').disabled=!g.length&&!mo||mo>M.cash[myId]};
   el.oninput=sum;sum();
   $('tCancel').onclick=()=>el.classList.add('hide');
   $('tSend').onclick=()=>{const g=[...el.querySelectorAll('input[data-s=g]:checked')].map(x=>+x.value);
@@ -1716,7 +1764,7 @@ function playUnoFx(m){if(m.k==='pop'){showPop(m);return}if(m.k==='uno'){charFx(m
 
 // =============== JOGOS DE TABULEIRO: Dama, Xadrez e Batalha Naval ===============
 const BGAMES=['dama','xadrez','naval'],isBG=g=>BGAMES.includes(g);
-const CS=.62,NC=.32,NW=NC*512/44,BT=1.99,BDW=CS*512/56; // casa, casa do mar, lado do mar, altura do tabuleiro, lado do tabuleiro
+const CS=.62,NC=.39,NW=NC*512/44,BT=1.99,BDW=CS*512/56; // casa, casa do mar, lado do mar, altura do tabuleiro, lado do tabuleiro
 let BG_REP={},BG_SECRET=[null,null]; // só o dono guarda (repetição de posição / frotas escondidas)
 const DG=[[-1,-1],[-1,1],[1,-1],[1,1]],OR=[[-1,0],[1,0],[0,-1],[0,1]],D8=DG.concat(OR);
 const N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
@@ -2097,18 +2145,79 @@ function botUno(p){const U=S.u,h=U.hands[p.id];
 function botColor(h,skip){const n={r:0,g:0,b:0,y:0};h.forEach((c,i)=>{if(i!==skip&&!uWild(c))n[c[0]]++});return Object.keys(n).sort((a,b)=>n[b]-n[a]||Math.random()-.5)[0]}
 
 // ---- Banco Imobiliário ----
-function botRaise(p){const M=S.m;
-  const sell=BUYABLE.find(i=>canSell(p.id,i));if(sell!=null)return{t:'m_sell',i:sell};
-  const sp=BUYABLE.filter(i=>canSellProp(p.id,i)).sort((a,b)=>SQ[a].price-SQ[b].price)[0];if(sp!=null)return{t:'m_sellprop',i:sp};
+function botRaise(p){const M=S.m,lvl=botLvl();
+  // vende primeiro o que menos importa pra ele (fora dos grupos que está montando)
+  const keep=i=>lvl>1?botPropWorth(p.id,i,lvl)/Math.max(1,propVal(i)):SQ[i].price;
+  const sell=BUYABLE.filter(i=>canSell(p.id,i)).sort((a,b)=>keep(a)-keep(b))[0];if(sell!=null)return{t:'m_sell',i:sell};
+  const sp=BUYABLE.filter(i=>canSellProp(p.id,i)).sort((a,b)=>keep(a)-keep(b))[0];if(sp!=null)return{t:'m_sellprop',i:sp};
   return{t:'m_broke'}}
+// casas mais visitadas: depois da prisão (laranja, vermelho e rosa) e as companhias
+const botHeat=i=>i>=16&&i<=24?1.2:i>=11&&i<=29?1.1:1;
+// quanto um terreno/empresa vale PRA esse bot (não só o preço): fecha grupo? tem vizinhos? atrapalha alguém? cai muita gente?
+function botPropWorth(id,i,lvl){const s=SQ[i];let v=propVal(i);if(lvl===1)return v;
+  v*=botHeat(i);
+  if(s.t==='prop'){const others=GROUPS[s.g].filter(j=>j!==i),mine=others.filter(j=>ownerOf(j)===id).length;
+    if(mine===others.length)v*=1.8; // fecha o grupo de cor (aluguel em dobro e casas valendo mais)
+    else if(mine)v*=1.25+.15*mine; // já tem residências ali: fica fácil completar a área
+    const o0=others.length&&ownerOf(others[0]);
+    if(o0&&o0!==id&&others.every(j=>ownerOf(j)===o0))v*=1.25; // tira o grupo completo de outro jogador
+  }else v*=1.05+.06*countOwned('co',id); // empresa: renda garantida com qualquer dado
+  return v}
+// o que sobra se o devedor vender tudo pro Banco Master (é o que o credor leva se ele falir)
+function liqVal(id){const M=S.m;return Math.max(0,M.cash[id])+BUYABLE.filter(i=>ownerOf(i)===id).reduce((s,i)=>s+sellVal(i)+(SQ[i].t==='prop'?(M.own[i].h||0)*HC[SQ[i].g]/2:0),0)}
+const dealNames=ps=>ps.map(i=>SQ[i].n).join(', ');
+// avalia um acordo recebido: {ok, why}
+function botDealVerdict(p,T){const M=S.m,lvl=botLvl(),style=M.botDeal||'esperto',debt=T.debt||0;
+  const plain=T.give.money+T.give.props.reduce((s,i)=>s+propVal(i),0);
+  if(style==='duro'){const ok=plain>=debt;return{ok,why:ok?'cobriu a dívida toda':`só aceita se cobrir os ${money(debt)} da dívida`}}
+  const lowCash=M.cash[p.id]<120*K; // sem dinheiro no caixa: prefere dinheiro a terreno
+  const worth=T.give.props.reduce((s,i)=>s+botPropWorth(p.id,i,lvl),0)*(lowCash?.85:1),offer=T.give.money+worth;
+  // recusar: o devedor vende tudo pro Banco Master pela metade e paga o que der (no máximo a dívida)
+  const fallback=Math.min(debt,liqVal(T.from)),broke=liqVal(T.from)<debt;
+  // tem outro jogador disparado na frente? melhor fechar acordo e se fortalecer contra ele
+  const myW=netWorth(p.id),debW=netWorth(T.from);
+  const lead=S.players.filter(q=>q.alive&&q.id!==p.id&&q.id!==T.from).sort((a,b)=>netWorth(b.id)-netWorth(a.id))[0];
+  const threat=!!(lead&&lvl>1&&netWorth(lead.id)>Math.max(myW,debW)*1.2);
+  // quanto da dívida ele quer (antes de pensar no tabuleiro): misto fica no meio do estratégico e do camarada
+  const SOFT={esperto:{base:.85,squeeze:1.1,broke:1.1},misto:{base:.72,squeeze:1.05,broke:1},camarada:{base:.6,squeeze:1,broke:.95}}[style]||{base:.85,squeeze:1.1,broke:1.1};
+  let need=debt*SOFT.base,why=[];
+  if(threat){need*=.8}
+  if(lvl>1&&!threat&&debW>myW*1.3)need*=SOFT.squeeze; // quem deve é o mais forte: aperta
+  // se o devedor vai falir de qualquer jeito, comparar com o que sobraria pra mim
+  if(broke)need=Math.min(need,fallback*(threat?.9:SOFT.broke));
+  const noise=[0,.22,.08,0][lvl]*((((T.seq||1)*9301+49297)%233280)/233280-.5)*2;need*=1+noise;
+  const ok=offer>=need;
+  if(ok){const best=T.give.props.map(i=>({i,k:botPropWorth(p.id,i,lvl)/Math.max(1,propVal(i))})).sort((a,b)=>b.k-a.k)[0];
+    if(best&&best.k>=1.7&&lvl>1)why.push(`${SQ[best.i].n} fecha um grupo pra ele`);
+    else if(best&&best.k>=1.3&&lvl>1)why.push(`${SQ[best.i].n} fica perto das residências dele`);
+    if(threat)why.push(`melhor se fortalecer contra ${lead.name}`);
+    if(broke&&!why.length)why.push(`${pname(T.from)} ia falir e pagar só ${money(fallback)}`);
+    if(!why.length)why.push(plain>=debt?'cobriu a dívida':'valeu a pena pra ele')}
+  else why.push(`pra ele, isso vale uns ${money(Math.round(offer/K)*K)} e ele quer pelo menos uns ${money(Math.ceil(need/10/K)*10*K)}`);
+  return{ok,why:why.join(' e ')}}
+// devendo aluguel sem dinheiro: tenta pagar com terrenos/empresas (vale o preço cheio, vender pro Banco Master dá só metade)
+function botMakeOffer(p){const M=S.m,D=M.due,lvl=botLvl(),cash=Math.max(0,M.cash[p.id]),to=D.to;
+  const mine=BUYABLE.filter(i=>tradeable(p.id,i));if(!mine.length)return null;
+  const forThem=i=>botPropWorth(to,i,lvl),givesGroup=i=>SQ[i].t==='prop'&&GROUPS[SQ[i].g].every(j=>j===i||ownerOf(j)===to);
+  // primeiro o que menos importa pra mim; evita dar um grupo completo de presente pro credor
+  const order=mine.filter(i=>lvl===1||!givesGroup(i)).sort((a,b)=>botPropWorth(p.id,a,lvl)/propVal(a)-botPropWorth(p.id,b,lvl)/propVal(b)||propVal(a)-propVal(b));
+  const props=[];let val=cash;
+  for(const i of order){if(val>=D.amt*.9)break;props.push(i);val+=forThem(i)}
+  if(!props.length)return null;
+  const pv=props.reduce((s,i)=>s+forThem(i),0),money0=Math.max(0,Math.min(cash,Math.ceil((D.amt-pv)/K)*K));
+  return{money:money0,props}}
+const botTried={};
 function botMono(p){const M=S.m,cur=curP()&&curP().id===p.id,cash=M.cash[p.id],res=[0,60,150,220][botLvl()]*K;
-  const T=M.trade;if(T&&T.to===p.id){const val=o=>o.money+o.props.reduce((s,i)=>s+(M.own[i]&&M.own[i].mort?SQ[i].price/2:SQ[i].price),0);
-    const good=val(T.give)>=(T.debt||0)*[0,.7,.85,1][botLvl()];return{t:good?'m_accept':'m_reject'}} // aceita se a oferta cobre (quase) a dívida
+  const T=M.trade;
+  if(T&&T.to===p.id){const v=botDealVerdict(p,T);return{t:v.ok?'m_accept':'m_reject',why:v.why}}
+  if(T&&T.from===p.id)return Date.now()-(T.at||0)>30000?{t:'m_reject'}:null; // esperando resposta (desiste em 30s)
   if(M.stage==='moving')return null;
   if(cash<0)return botRaise(p); // devendo (até na própria vez): vende antes de qualquer coisa
   if(!cur)return null;
-  if(M.stage==='roll'){if(M.jail[p.id]&&M.jcard[p.id])return{t:'m_jcard'};return{t:'m_roll'}}
-  if(M.stage==='pay'&&M.due){if(cash>=M.due.amt)return{t:'m_pay'};return botRaise(p)}
+  if(M.stage==='roll'){if(M.jail[p.id]&&M.jail[p.id]<=3&&M.jcard[p.id])return{t:'m_jcard'};return{t:'m_roll'}}
+  if(M.stage==='pay'&&M.due){if(cash>=M.due.amt)return{t:'m_pay'};
+    if(botLvl()>1&&tradeUnlocked(p.id)&&!T&&botTried[p.id]!==M.paySeq){const give=botMakeOffer(p);if(give)return{t:'m_offer',give}}
+    return botRaise(p)}
   if(M.stage==='debt'){if(cash<0)return botRaise(p);return null}
   if(M.stage==='buy'){const h=M.opts.find(o=>o.k==='house'&&canBuild(p.id,o.i)&&cash-HC[SQ[o.i].g]>=res);if(h)return{t:'m_house',i:h.i};
     const b=M.opts.find(o=>o.k==='buy'&&cash-SQ[o.i].price>=res*.6);if(b)return{t:'m_buy',i:b.i};return{t:'m_skip'}}
@@ -2163,7 +2272,7 @@ function botPlan(p){if(!S||S.phase!=='playing')return null;const lvl=botLvl();
     const cur=S.players[S.turn];if(!cur||cur.id!==p.id||!p.alive)return null;
     return{sig:'u'+S.round+':'+U.turnSeq+':'+U.drawn+':'+U.pend,delay:rnd(900,2000),run:()=>{const m=botUno(p);if(m)botAct(p,m)}}}
   if(S.game==='mono'&&S.m){const M=S.m;if(!p.alive)return null;const m=botMono(p);if(!m)return null;
-    return{sig:'m'+S.round+':'+M.turnSeq+':'+M.stage+':'+M.cash[p.id]+':'+(M.trade?M.trade.seq:'')+':'+m.t+(m.i??''),delay:m.t==='m_accept'||m.t==='m_reject'?rnd(1500,2600):rnd(900,1700),run:()=>{const n=botMono(p);if(n)botAct(p,n)}}}
+    return{sig:'m'+S.round+':'+M.turnSeq+':'+M.stage+':'+M.cash[p.id]+':'+(M.trade?M.trade.seq:'')+':'+m.t+(m.i??''),delay:m.t==='m_accept'||m.t==='m_reject'?rnd(1800,3000):rnd(900,1700),run:()=>{const n=botMono(p);if(n){if(n.t==='m_offer')botTried[p.id]=S.m.paySeq;botAct(p,n)}}}}
   if(isBG(S.game)&&S.b){const B=S.b,side=B.seats.indexOf(p.id);if(side<0)return null;
     if(B.g==='naval'&&B.stage==='place'){if(B.ready[side])return null;return{sig:'np'+B.id,delay:rnd(1500,3000),run:()=>botAct(p,{t:'b_ready',ships:botFleet()})}}
     if(B.t!==side)return null;

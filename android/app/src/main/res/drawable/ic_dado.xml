@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dado branco com 5 pintas, no centro do ícone (área segura 66dp de 108dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#33000000"
+        android:pathData="M36,38h40a8,8 0,0 1,8 8v40a8,8 0,0 1,-8 8h-40a8,8 0,0 1,-8 -8v-40a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M34,34h40a8,8 0,0 1,8 8v40a8,8 0,0 1,-8 8h-40a8,8 0,0 1,-8 -8v-40a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#C92A2A"
+        android:pathData="M42,47m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0 M66,47m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0 M54,62m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0 M42,77m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0 M66,77m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>
