@@ -313,6 +313,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
     <div style="font-size:56px">🏆</div>
     <div style="font-size:28px;font-weight:700" id="tWinner"></div>
     <div id="tStats" style="color:#5a6390;margin:8px 0 14px"></div>
+    <div id="bgOverBtns" class="hide" style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button id="bOverUndo" style="background:#5a6390">↩️ Voltar jogada</button><button id="bOverRestart" class="acc">🔄 Reiniciar partida</button></div>
     <button class="acc hide" id="bAgain">🔁 Jogar de novo</button>
     <button class="hide" id="bLobby" style="margin-top:8px;background:#5a6390">🎮 Trocar de jogo</button>
     <div id="waitAgain" class="hide" style="color:#5a6390">Esperando o dono da mesa…</div>
@@ -973,6 +974,7 @@ function act(m){m.id=myId;if(isHost)hostAction(m);else net.send(m)}
 $('bStart').onclick=()=>act({t:'start'});
 document.querySelectorAll('.gamePick button').forEach(b=>b.onclick=()=>act({t:'game',g:b.dataset.g}));
 $('bAgain').onclick=()=>act({t:'start'});
+$('bOverUndo').onclick=()=>{bgSel=null;act({t:'b_undo'})};$('bOverRestart').onclick=()=>{bgSel=null;act({t:'b_restart'})};
 $('bLobby').onclick=()=>act({t:'lobby'});
 // ---- chat da mesa ----
 let chatSeen=0,chatInit=false,chatUnread=0,chatOpen=false,bubSeen=0;
@@ -1839,14 +1841,33 @@ function bgSetTurn(){const B=S.b;S.turn=Math.max(0,S.players.findIndex(p=>p.id==
 function bPop(ic,txt,kind){const B=S.b;B.log.unshift(ic+' '+txt);B.log=B.log.slice(0,30);fx({k:'pop',ic,txt,kind:kind||''})}
 function bgEnd(w,why){const B=S.b;S.phase='over';S.winner=w==null?null:B.seats[w];B.over={w,why};
   bPop(w==null?'🤝':'🏆',w==null?why:`${pname(B.seats[w])} venceu — ${why}`,'good')}
-function bgStart(){S.players.sort(()=>Math.random()-.5);S.players.forEach(p=>{p.alive=true;p.score=0});
+// contra bot: dá pra reiniciar a partida e voltar jogadas (histórico fica só no PC do dono)
+let BG_HIST=[];
+function bgVsBot(id){const B=S&&S.b;if(!B)return false;const side=B.seats.indexOf(id);if(side<0)return false;
+  const me=S.players.find(p=>p.id===id),op=S.players.find(p=>p.id===B.seats[1-side]);return !!(me&&!me.bot&&op&&op.bot)}
+const bgHumanSeat=k=>{const p=S.players.find(x=>x.id===S.b.seats[k]);return !!(p&&!p.bot)};
+function bgRestart(){const B=S.b,seats=B.seats.slice(),g=B.g,N={g,id:uid(),seats,t:0,seq:0,log:[],last:null,over:null,hu:0};
+  S.b=N;BG_HIST=[];Object.assign(S,{phase:'playing',winner:null});S.round++;
+  if(g==='dama')damaInit(N);else if(g==='xadrez')chessInit(N);else navalInit(N);bgSetTurn();
+  bPop('🔄',`Partida reiniciada — ${pname(seats[0])} × ${pname(seats[1])}`)}
+function bgUndo(side,id){const B=S.b;let k=BG_HIST.length-1;while(k>=0&&BG_HIST[k].side!==side)k--;if(k<0)return;
+  const H=BG_HIST[k],N=JSON.parse(H.b);N.log=B.log;N.seq=B.seq+1;N.last=null;N.over=null;if(H.rep)BG_REP=JSON.parse(H.rep);
+  BG_HIST=BG_HIST.slice(0,k);S.b=N;N.hu=BG_HIST.filter(h=>bgHumanSeat(h.side)).length;Object.assign(S,{phase:'playing',winner:null});bgSetTurn();
+  bPop('↩️',`${pname(id)} voltou a jogada`)}
+function bgStart(){BG_HIST=[];S.players.sort(()=>Math.random()-.5);S.players.forEach(p=>{p.alive=true;p.score=0});
   const g=S.game,B={g,id:uid(),seats:[S.players[0].id,S.players[1].id],t:0,seq:0,log:[],last:null,over:null};
   S.b=B;Object.assign(S,{phase:'playing',turn:0,winner:null});S.round++;
   if(g==='dama')damaInit(B);else if(g==='xadrez')chessInit(B);else navalInit(B);
   bPop(g==='naval'?'🚢':g==='dama'?'⚪':'♟️',`${pname(B.seats[0])} × ${pname(B.seats[1])} — boa partida!`)}
-function boardAction(m){const B=S.b;if(!B||S.phase!=='playing')return;const side=B.seats.indexOf(m.id);if(side<0)return;
+function boardAction(m){const B=S.b;if(!B)return;const side=B.seats.indexOf(m.id);if(side<0)return;
+  if(m.t==='b_restart'||m.t==='b_undo'){if(!bgVsBot(m.id)||(S.phase!=='playing'&&S.phase!=='over'))return;
+    if(m.t==='b_restart')bgRestart();else if(B.g!=='naval')bgUndo(side,m.id);changed();return}
+  if(S.phase!=='playing')return;
   if(m.t==='b_resign'){bgEnd(1-side,'desistência');changed();return}
+  const keep=B.g!=='naval'&&(bgVsBot(B.seats[0])||bgVsBot(B.seats[1])),seq0=B.seq;
+  const snap=keep&&{side,b:JSON.stringify(Object.assign({},B,{log:[]})),rep:B.g==='xadrez'?JSON.stringify(BG_REP):''};
   if(B.g==='dama')damaAction(m,side);else if(B.g==='xadrez')chessAction(m,side);else navalAction(m,side);
+  if(snap&&S.b===B&&B.seq!==seq0){BG_HIST.push(snap);if(BG_HIST.length>300)BG_HIST.shift();B.hu=BG_HIST.filter(h=>bgHumanSeat(h.side)).length}
   changed()}
 
 // ---------- cena 3D ----------
@@ -2025,6 +2046,8 @@ function bgBuildUI(){if(bgUIBuilt)return;bgUIBuilt=true;
   addEventListener('keydown',e=>{if(S&&S.game==='naval'&&S.phase==='playing'&&(e.key==='r'||e.key==='R')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){navVert=!navVert;renderBG()}});
   $('bgBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
     if(a==='resign'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Desistir mesmo?';return}act({t:'b_resign'});return}
+    if(a==='restart'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Reiniciar mesmo?';return}bgSel=null;act({t:'b_restart'});return}
+    if(a==='undo'){bgSel=null;bgPromo=null;act({t:'b_undo'});return}
     if(a==='pick'){navPick=+b.dataset.i;navVert=navFleet[navPick].v;navFleet[navPick].c=-1;renderBG();return}
     if(a==='rot'){navVert=!navVert;renderBG();return}
     if(a==='rand'){navRandom();renderBG();return}
@@ -2048,6 +2071,7 @@ function renderBG(){const B=S.b;if(!B)return;bgBuildUI();bgScene();
       if(S.game==='xadrez'&&B.chk)info+=' <b>⚠️ Você está em xeque!</b>'}}
   else info=`Vez de <b>${nm(B.seats[B.t])}</b>`+(S.game==='xadrez'&&B.chk?' (em xeque)':'');
   if(bgFlash)info=`<span style="color:#e03131">${bgFlash}</span> `+info;
+  if(me>=0&&bgVsBot(myId)){if(!naval)btns+=`<button data-a="undo" class="small" ${B.hu?'':'disabled'} title="Desfaz sua última jogada (e a resposta do bot)">↩️ Voltar jogada</button>`;btns+=`<button data-a="restart" class="small">🔄 Reiniciar partida</button>`}
   if(me>=0)btns+=`<button data-a="resign" class="ghost small">🏳️ Desistir</button>`;
   setH('bgInfo',info);setH('bgBtns',btns);
   setH('bgLog',B.log.slice(0,6).map(esc).join('<br>'))}
@@ -2212,6 +2236,7 @@ function render(){
     else if(isUno&&S.u)$('tStats').innerHTML=(S.u.done.length?S.u.done.map((id,k)=>`${k+1}º ${esc(pname(id))}`).concat(S.players.filter(p=>!S.u.done.includes(p.id)).map(p=>esc(p.name)+' ('+S.u.hands[p.id].length+' cartas)')):[]).join('<br>');
     else if(isMono&&S.m)$('tStats').innerHTML=[...S.players].sort((a,b)=>netWorth(b.id)-netWorth(a.id)).map(p=>esc(p.name)+': '+(p.alive?money(netWorth(p.id)):'faliu')).join('<br>');
     else $('tStats').innerHTML=[...S.players].sort((a,b)=>b.score-a.score).map(p=>p.name.replace(/[<>&]/g,'')+': '+p.score+' pts').join(' · ')+'<br>'+S.words.length+' palavras conectadas';
+    {const vb=isB&&bgVsBot(myId);$('bgOverBtns').classList.toggle('hide',!vb);$('bOverUndo').classList.toggle('hide',!vb||S.game==='naval');$('bOverUndo').disabled=!(S.b&&S.b.hu)}
     $('bAgain').classList.toggle('hide',!isHost);$('bLobby').classList.toggle('hide',!isHost);$('waitAgain').classList.toggle('hide',isHost);
     prevTurnKey='over';
     return;
