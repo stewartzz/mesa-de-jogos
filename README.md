@@ -12,6 +12,7 @@ Jogos de mesa multiplayer 3D que rodam direto no navegador, sem instalar nada e 
   - Faliu devendo aluguel? O Banco Master vende tudo do falido e repassa o que der (até o valor da dívida) pro dono do terreno; o que faltar ninguém cobre.
   - Bots nos acordos (escolhido na criação da sala): 🧠 Estratégico (pensa em fechar grupo, terreno onde cai muita gente, empresa boa, quem está ganhando e se o devedor vai falir), 🧠🤝 Misto (pensa igual ao estratégico, mas aceita um pouco mais fácil), 🤝 Camarada (aceita mais fácil) ou 🧱 Exigente (só aceita se cobrir a dívida). Os bots também propõem acordos quando devem.
 - **Uno** — partida de cartas.
+- **Poker** — Texas Hold'em sem limite, de 2 a 8 jogadores: fichas, blinds que dobram com o tempo, all-in e side pots. Os bots calculam a chance de ganhar a mão.
 - **Dama** — dama brasileira: captura obrigatória (você escolhe qual, sem lei da maioria), homens capturam para trás e dama voadora.
 - **Xadrez** — regras completas: xeque, xeque-mate, roque, en passant, promoção e empates (afogamento, repetição, 50 lances, material insuficiente).
 - **Batalha Naval** — cada um posiciona sua frota em segredo e atira no mar do outro (opção de atirar de novo ao acertar).
