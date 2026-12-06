@@ -123,8 +123,14 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #kBar .timer{width:100%;height:7px}#kInfo{font-size:15px}#kBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#kBtns:empty{display:none}#kBtns button{font-size:15px;padding:9px 16px}#kBtns .bad{background:var(--bad)}#kBtns .ghost{background:#5a6390}
 #kCards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-end}.kg{display:flex;flex-direction:column;align-items:center;gap:3px}.kg small{color:#6b7299;font-size:11px}.kg b{font-size:13px}.kg>div{display:flex;gap:4px}.kg.fold img{filter:grayscale(1) brightness(.7)}
 .kc{width:50px;height:72px;border-radius:6px;box-shadow:0 2px 6px #0004;display:block}.kc.e{border:2px dashed #c5cae0;box-shadow:none;box-sizing:border-box}
+#kTab{top:46px;right:10px;width:248px;background:#000b;color:#fff;border-radius:12px;padding:6px 8px;font-size:12.5px;box-shadow:0 6px 24px #0005}
+#kTab .lgH{margin-bottom:3px}#kTab.min{width:auto}#kTab.min .kr{display:none}
+.kr{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:7px;line-height:1.25;transition:background .3s}.kr b{flex:1;font-weight:600;white-space:nowrap}.kr span{font-size:11.5px;white-space:nowrap;letter-spacing:-.3px;opacity:.85}.kr span i{font-style:normal;color:#ff8a8a}.kr em{font-style:normal;font-size:10px;opacity:.6;width:14px;text-align:right}
+.kr.me{background:linear-gradient(90deg,#c9ced9,#9aa1b0);color:#1b1d26;animation:kGlow 1.4s ease-in-out infinite}.kr.me span{opacity:1}.kr.me span i{color:#c0182a}.kr.me em{opacity:1}
+@keyframes kGlow{0%,100%{box-shadow:0 0 6px 1px #d5d9e3aa}50%{box-shadow:0 0 16px 4px #e8ebf2}}
+html[data-g="poker"] #mCard{top:auto;bottom:250px}
 #kRaise{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:min(720px,100%);position:static!important}#kGo{font-size:14px;padding:7px 12px}#kRaise.hide{display:none}.kq{display:flex;gap:5px;justify-content:center}.kq button{font-size:13px;padding:6px 10px;background:#eef2ff;color:var(--txt)}#kAmt{flex:1;min-width:120px}
-@media (max-width:700px){#kLog{display:none}.kc{width:40px;height:58px}#kPlayers{max-width:46vw}#kBar{bottom:54px}}
+@media (max-width:700px){#kTab{width:200px;font-size:11px}.kr span{display:none}#kLog{display:none}.kc{width:40px;height:58px}#kPlayers{max-width:46vw}#kBar{bottom:54px}}
 #mBuy{left:50%;bottom:120px;transform:translateX(-50%);width:min(700px,96vw);background:#fff;border:3px solid #ff9f1c;border-radius:16px;padding:12px;color:var(--txt);box-shadow:0 10px 36px #0006;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 140px);overflow:auto}
 .buyWrap{display:flex;gap:12px;align-items:flex-start}.buyOpts{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .deed.empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#6b7299;font-size:14px;min-height:150px;background:#f6f7fc;border-style:dashed}
@@ -323,6 +329,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="poker" class="ui hide">
   <div id="kPlayers"></div>
   <div id="kLog"></div>
+  <div id="kTab"></div>
   <div id="kBar"><div id="kInfo"></div><div class="timer"><i id="kTimer"></i></div><div id="kCards"></div><div id="kBtns"></div><div id="kRaise" class="hide"></div></div>
 </div>
 <div id="bg" class="ui hide">
@@ -1957,10 +1964,17 @@ function animPoker(dt,t){if(!pkG||!pkG.visible||!S||!S.k)return;const K=S.k;
   if(pkRing.visible){pkRing.position.set(h.g.position.x,UY+.005,h.g.position.z);const k=1+Math.sin(t*4)*.06;pkRing.scale.set(k,k,1)}}
 
 // ---------- interface ----------
-let pkUIBuilt=false,pkRaiseOn=false,kDeadline=0;
+let pkUIBuilt=false,pkRaiseOn=false,kDeadline=0,pkTabMin=(()=>{try{const v=localStorage.getItem('pkTab');return v?v==='1':innerWidth<700}catch(e){return false}})();
+// ranking das mãos, da mais forte pra mais fraca (índice 9 = royal flush … 0 = carta alta)
+const PK_TAB=[[9,'Royal flush','As Ks Qs Js Ts','Sequência do 10 ao Ás, tudo do mesmo naipe'],[8,'Straight flush','9h 8h 7h 6h 5h','Sequência com as 5 do mesmo naipe'],[7,'Quadra','Kc Kd Kh Ks','4 cartas iguais'],[6,'Full house','Qs Qh Qd 9c 9s','Uma trinca + um par'],[5,'Flush','Ad Jd 8d 6d 2d','5 cartas do mesmo naipe'],[4,'Sequência','Tc 9d 8s 7h 6c','5 cartas em sequência (naipes misturados)'],[3,'Trinca','7s 7h 7d','3 cartas iguais'],[2,'Dois pares','Jc Jh 4s 4d','Dois pares diferentes'],[1,'Par','Ah Ac','2 cartas iguais'],[0,'Carta alta','Ad','Nada combinou: vale a carta mais alta']];
+function pkCat(v){const c=Math.floor(v/Math.pow(15,5));return c===8&&Math.floor(v/Math.pow(15,4))%15===14?9:c}
+function pkTabHTML(me){const ex=h=>h.split(' ').map(c=>{const t=pkRN(pkR(c)),r=c[1]==='h'||c[1]==='d';const su=PSU[c[1]]+'&#xFE0E;';return r?t+'<i>'+su+'</i>':t+su}).join(' ');
+  return'<div class="lgH"><b>🏆 Mãos (da mais forte)</b><button data-k="min" title="'+(pkTabMin?'Mostrar':'Minimizar')+'">'+(pkTabMin?'+':'–')+'</button></div>'
+    +PK_TAB.map(([k,n,h,d])=>'<div class="kr'+(k===me?' me':'')+'" title="'+d+'"><em>'+(k+1)+'</em><b>'+n+(k===me?' ← você':'')+'</b><span>'+ex(h)+'</span></div>').join('')}
 function pkTag(id){const K=S.k,p=S.players.find(q=>q.id===id);if(!K||!p)return'';if(!p.alive)return'💀 sem fichas';
   return'💰 '+K.chips[id]+(K.fold[id]?' 🏳️':K.allin[id]?' ALL-IN':'')}
 function buildPokerUI(){if(pkUIBuilt)return;pkUIBuilt=true;
+  $('kTab').onclick=e=>{if(!e.target.closest('button[data-k]'))return;pkTabMin=!pkTabMin;try{localStorage.setItem('pkTab',pkTabMin?'1':'0')}catch(x){}renderPoker()};
   $('kBtns').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
     if(a==='raise'){pkRaiseOn=!pkRaiseOn;renderPoker();return}pkRaiseOn=false;act({t:'k_'+a})};
   $('kRaise').oninput=e=>{if(e.target.id==='kAmt')$('kGo').textContent='⬆️ '+(S.k.cb?'Aumentar':'Apostar')+' pra '+e.target.value};
@@ -1982,6 +1996,7 @@ function renderPoker(){const K=S.k;if(!K)return;buildPokerUI();ensurePoker();upd
   setH('kInfo',info);
   const slot=c=>c?`<img class="kc" src="${pkURL(c)}" title="${pkCN(c)}">`:'<i class="kc e"></i>';
   const inH=hand&&K.ids.includes(myId);
+  $('kTab').classList.toggle('min',pkTabMin);setH('kTab',pkTabHTML(inH&&!K.fold[myId]?pkCat(pkEval(hand.concat(K.board))):-1));
   setH('kCards',(inH?`<div class="kg ${K.fold[myId]?'fold':''}"><small>Sua mão</small><div>${hand.map(slot).join('')}</div><b>${K.fold[myId]?'🏳️ você correu':esc(pkName(pkEval(hand.concat(K.board))))}</b></div>`:'')
     +`<div class="kg"><small>Mesa</small><div>${[0,1,2,3,4].map(i=>slot(K.board[i])).join('')}</div><b>Pote: 💰 ${pot}</b></div>`);
   let b='';
