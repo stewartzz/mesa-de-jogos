@@ -27,6 +27,12 @@ Dama, Xadrez e Batalha Naval são para 2 jogadores; os demais da mesa assistem.
 
 Tem chat da mesa (botão 💬) para jogadores e espectadores.
 
+**⏸️ Pausa:** o dono da mesa pausa a partida (botão ⏸️ no canto de baixo), online ou contra bots. Os relógios do jogo (vez, bots, timers) param até ele continuar. Numa mesa só com bots, a partida pausa sozinha quando você sai do app ou da aba.
+
+**💾 Partida salva:** quem é dono da mesa tem a partida salva no aparelho o tempo todo. Se a aba fechar ou o celular matar o app, aparece **▶️ Continuar partida** no menu e ela volta de onde parou (pausada). Numa mesa online, os amigos entram de novo com o mesmo código em até 2 minutos.
+
+**🔠 Tamanho da HUD:** no ⚙️ Menu dá pra escolher o tamanho das caixinhas e popups dos jogos (60% a 130%; o chat não muda). No automático fica 100% no PC e 80% no celular.
+
 Também dá para personalizar seu personagem (roupas, chapéu, cores, peça do tabuleiro).
 
 ## Como jogar

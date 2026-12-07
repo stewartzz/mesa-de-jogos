@@ -81,6 +81,15 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 .sw{display:flex;flex-wrap:wrap;gap:4px}.sw i{width:22px;height:22px;border-radius:6px;cursor:pointer;border:2px solid #0002;display:block}.sw i.on{border-color:#111;box-shadow:0 0 0 2px #fff inset}
 #fWord input.bad{border-color:var(--bad);background:#fff0f3}
 #vOver{inset:0;display:flex;align-items:center;justify-content:center;background:#0e1a4044}
+/* tamanho da HUD (⚙️ Menu): caixinhas e popups dos jogos; o chat fica de fora */
+:root{--hud:1}
+#mono,#uno,#poker,#bg,#hud,#mCard,#uUnoB,#vOver .panel,#pauseOv .panel,#roomTag{zoom:var(--hud)}
+#pauseOv{inset:0;display:flex;align-items:center;justify-content:center;background:#0e1a4077;z-index:8}
+#pauseOv .panel{text-align:center;width:min(360px,90vw)}#pauseOv .pz{font-size:52px;line-height:1.1}
+#pauseBtn{font-size:16px;padding:6px 10px;background:#ff9f1c}
+/* tela estreita (celular): as barras de baixo sobem pra não ficar embaixo dos botões ⏸️💬👥⚙️ */
+@media (max-width:1100px){html #mBar,html #uBar,html #kBar,html #bgBar{bottom:calc(64px / var(--hud))}html #hud{padding-bottom:calc(64px / var(--hud))}}
+#resumeBox{background:#fff4dc;border:3px solid #ff9f1c;border-radius:14px;padding:10px 12px;margin:10px 0;text-align:center}#resumeBox .row{margin-top:8px}
 #vOver .panel{text-align:center;width:min(420px,92vw)}
 .hide{display:none!important}
 #mono{inset:0;pointer-events:none}#mono>*{pointer-events:auto;position:absolute}
@@ -89,7 +98,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 .mp i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:0 0 auto}.mp b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mp.cur{border-color:#ffcc33;background:#000c}.mp.out{opacity:.45;text-decoration:line-through}
 .neg{color:#ff6b81!important}
-#mBar{left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:min(640px,96vw);background:#fffffff2;border-radius:16px;padding:8px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
+#mBar{left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:min(640px,calc(96vw / var(--hud)));background:#fffffff2;border-radius:16px;padding:8px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
 #mInfo{font-size:15px;margin-bottom:6px}#mInfo:empty{display:none}
 #mUndo{top:10px;left:50%;transform:translateX(-50%);font-size:14px;padding:7px 14px;background:#5a6390;box-shadow:0 4px 14px #0005;z-index:5}#mUndo:disabled{opacity:.55}@media (max-width:700px){#mUndo{left:auto;right:10px;top:106px;transform:none;font-size:13px;padding:6px 10px}}
 #mBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#mBtns button{font-size:15px;padding:9px 12px}
@@ -108,7 +117,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #uTop{top:46px;right:10px;background:#fffffff2;border-radius:14px;padding:8px 10px;display:flex;gap:10px;align-items:center;color:var(--txt);font-size:14px;box-shadow:0 6px 24px #0004}
 #uTop img{width:58px;border-radius:7px}.pend{color:#e53935;font-weight:700;font-size:18px}
 #uLog{left:10px;bottom:250px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45}
-#uBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(900px,98vw);background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
+#uBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(900px,calc(98vw / var(--hud)));background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
 #uBar .timer{width:100%;height:7px}#uBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#uBtns button{font-size:15px;padding:9px 14px}#uBtns .bad{background:var(--bad)}#uBtns .ghost{background:#5a6390}#uBtns .small{font-size:12px;padding:7px 9px}
 .unoB{background:#e53935;animation:pulse .5s infinite;position:relative;overflow:hidden;font-size:22px!important;padding:12px 30px!important}#uUnoB{position:fixed!important;z-index:60;box-shadow:0 6px 24px #000a}.unoT{position:absolute;left:0;bottom:0;height:5px;background:#fff;animation:unoT 1.5s linear forwards}@keyframes unoT{from{width:100%}to{width:0}}@keyframes pulse{50%{transform:scale(1.08)}}
 #uHand{display:flex;gap:0;overflow-x:auto;max-width:100%;padding:10px 6px 4px;min-height:110px}
@@ -120,7 +129,7 @@ details{margin-top:10px;color:#5a6390;font-size:14px;line-height:1.5}
 #poker{inset:0;pointer-events:none}#poker>*{pointer-events:auto;position:absolute}
 #kPlayers{top:10px;left:10px;display:flex;flex-direction:column;gap:5px;max-width:250px}#kPlayers em{background:#fff;color:#222;font-style:normal;font-weight:700;border-radius:50%;padding:0 5px;font-size:12px}#kPlayers small{color:#ffcc33;font-size:11px}
 #kLog{left:10px;bottom:250px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45}
-#kBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(760px,98vw);background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
+#kBar{left:50%;bottom:8px;transform:translateX(-50%);width:min(760px,calc(98vw / var(--hud)));background:#fffffff2;border-radius:18px;padding:8px 10px;text-align:center;color:var(--txt);box-shadow:0 8px 30px #0005;display:flex;flex-direction:column;align-items:center;gap:6px}
 #kBar .timer{width:100%;height:7px}#kInfo{font-size:15px}#kBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#kBtns:empty{display:none}#kBtns button{font-size:15px;padding:9px 16px}#kBtns .bad{background:var(--bad)}#kBtns .ghost{background:#5a6390}
 #kCards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-end}.kg{display:flex;flex-direction:column;align-items:center;gap:3px}.kg small{color:#6b7299;font-size:11px}.kg b{font-size:13px}.kg>div{display:flex;gap:4px}.kg.fold img{filter:grayscale(1) brightness(.7)}
 .kc{width:50px;height:72px;border-radius:6px;box-shadow:0 2px 6px #0004;display:block}.kc.e{border:2px dashed #c5cae0;box-shadow:none;box-sizing:border-box}
@@ -175,7 +184,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 #bg{inset:0;pointer-events:none}#bg>*{pointer-events:auto;position:absolute}
 #bgPlayers{top:10px;left:10px;display:flex;flex-direction:column;gap:5px;max-width:230px}
 #bgLog{left:10px;bottom:150px;width:min(300px,40vw);background:#0009;color:#fff;font-size:12px;border-radius:10px;padding:6px 8px;line-height:1.45}
-#bgBar{left:50%;bottom:12px;transform:translateX(-50%);width:min(700px,96vw);background:#fffffff2;border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
+#bgBar{left:50%;bottom:12px;transform:translateX(-50%);width:min(700px,calc(96vw / var(--hud)));background:#fffffff2;border-radius:18px;padding:10px 12px;box-shadow:0 8px 30px #0005;text-align:center;color:var(--txt)}
 #bgInfo{font-size:16px;margin-bottom:8px;min-height:22px}
 #bgBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#bgBtns button{font-size:15px;padding:9px 12px}#bgBtns .ghost{background:#5a6390}#bgBtns .small{font-size:13px;padding:7px 10px}#bgBtns .on{background:#ff9f1c}#bgBtns .acc{background:#2fcf7f}
 #bgPromo{inset:0;display:flex;align-items:center;justify-content:center;background:#0006}#bgPromo .panel{width:min(360px,92vw);text-align:center}
@@ -190,7 +199,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 <div id="labels"></div>
 <div id="chain" class="ui hide"></div>
 <div id="roomTag" class="ui hide"></div>
-<div id="viewCtl" class="ui hide"><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><label class="mrow" for="potatoChk" style="cursor:pointer" title="Pra PC fraco: resolução menor, sem sombras, sem árvores e 30 fps">🥔 Modo batata<input type="checkbox" id="potatoChk"></label><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="endBtn" class="hide" style="background:#5a6390;width:100%">🏁 Encerrar jogo</button><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
+<div id="viewCtl" class="ui hide"><button id="pauseBtn" class="hide" title="Pausar a partida (só o dono da mesa)">⏸️</button><button id="chatBtn" title="Chat da mesa">💬<b id="chatBadge" class="hide">0</b></button><button id="rosterBtn" class="hide" title="Gerenciar pessoas da mesa">👥</button><span id="menuWrap"><button id="menuBtn" title="Som e câmera">⚙️</button><div id="menuPop" class="hide"><b>⚙️ Menu</b><div class="mrow"><button id="musBtn" title="Ligar/desligar música">🎵 Música</button><input type="range" id="musVol" min="0" max="100" title="Volume da música"></div><div class="mrow"><label for="camSel">🎥 Câmera</label><select id="camSel"><option value="auto">Seguir a vez</option><option value="top">Visão geral</option><option value="fp" id="camFP">Primeira pessoa</option></select></div><div class="mrow"><label for="hudSel">🔠 Tamanho da HUD</label><select id="hudSel" title="Caixinhas e popups dos jogos (o chat não muda)"><option value="auto">Automático</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.15">115%</option><option value="1.3">130%</option></select></div><label class="mrow" for="potatoChk" style="cursor:pointer" title="Pra PC fraco: resolução menor, sem sombras, sem árvores e 30 fps">🥔 Modo batata<input type="checkbox" id="potatoChk"></label><label class="mrow" id="followRow" for="followChk" style="cursor:pointer">🎯 Acompanhar peça<input type="checkbox" id="followChk"></label><button id="endBtn" class="hide" style="background:#5a6390;width:100%">🏁 Encerrar jogo</button><button id="leaveBtn" style="background:var(--bad);width:100%">🚪 Sair da sala</button></div></span></div>
 <button id="skinBtn" class="ui hide">👕 Minha skin</button>
 <div id="vSkin" class="ui hide"><div class="panel">
   <div class="row" style="margin-bottom:8px"><b style="font-size:18px">👕 Minha skin</b><button id="bRand" style="flex:0 0 auto;font-size:14px;padding:8px 10px">🎲 Aleatória</button><button id="bSkinClose" style="flex:0 0 auto;font-size:14px;padding:8px 12px;background:#5a6390">✓ Pronto</button></div>
@@ -201,6 +210,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
   <div class="panel">
     <h1>🎲 Mesa de <span>Jogos</span></h1>
     <div class="sub">Palavras · Banco Imobiliário · Uno · Poker · Dama · Xadrez · Batalha Naval — sente na mesa com seus amigos!</div>
+    <div id="resumeBox" class="hide"></div>
     <label>Seu apelido</label>
     <input id="iName" maxlength="14" placeholder="Ex: Stew">
     <div style="height:12px"></div>
@@ -347,6 +357,7 @@ html:not([data-g="mono"]):not([data-g="words"]) #mCard .cardB{font-size:15px}htm
 
 <div id="vRoster" class="ui hide"><div class="panel"><b style="font-size:18px">👥 Pessoas na mesa</b><div id="rosterBody"></div><button id="rosterClose" style="width:100%;margin-top:12px;background:#5a6390">Fechar</button></div></div>
 
+<div id="pauseOv" class="ui hide"><div class="panel"><div class="pz">⏸️</div><b style="font-size:22px">Partida pausada</b><div id="pauseWhy" style="margin:6px 0 10px;color:#5a6390"></div><button id="pauseGo" class="acc" style="width:100%">▶️ Continuar</button></div></div>
 <div id="vOver" class="ui hide">
   <div class="panel">
     <div style="font-size:56px">🏆</div>
@@ -903,7 +914,21 @@ const banned=new Set(),chatLast={};
 function promoteLate(){S.spec=S.spec||[];S.players=S.players.filter(p=>!p.left);for(const q of [...S.spec]){if(q.late&&S.players.length<8){S.spec.splice(S.spec.indexOf(q),1);S.players.push({id:q.id,name:q.name,skin:q.skin,lives:3,score:0,alive:true})}}}
 function broadcast(){if(isHost&&net&&S)net.send({t:'state',s:S})}
 function fx(m){net.send(Object.assign({t:'fx'},m));playFx(m)}
-function changed(){broadcast();render()}
+function changed(){if(S&&S.paused&&S.phase!=='playing')S.paused=null;broadcast();render();saveGame()}
+// ---------- pausa: o dono pausa a partida (online ou contra bots) e os relógios do jogo param ----------
+// todo timer da lógica do jogo passa por aqui: só conta o tempo enquanto a partida não está pausada
+const GT=[];let gtLast=Date.now();
+function gtimer(ms,fn){GT.push({left:ms,fn})}
+setInterval(()=>{const now=Date.now(),dt=now-gtLast;gtLast=now;if(!GT.length||(S&&S.paused))return;
+  const due=[];for(let i=GT.length-1;i>=0;i--){GT[i].left-=dt;if(GT[i].left<=0)due.push(GT.splice(i,1)[0])}
+  due.sort((a,b)=>a.left-b.left).forEach(t=>{try{t.fn()}catch(e){console.warn(e)}})},40);
+function setPause(on,auto){if(!S)return;
+  if(on){if(S.paused||S.phase!=='playing')return;S.paused={at:Date.now(),auto:auto?1:0};return}
+  if(!S.paused)return;const at=S.paused.at,now=Date.now();S.paused=null;S.pauseN=(S.pauseN||0)+1;
+  // relógio da vez (Uno/Poker): continua de onde parou
+  for(const X of [S.game==='uno'&&S.u,S.game==='poker'&&S.k])if(X&&X.turnStart){X.used=Math.max(0,at-X.turnStart);X.turnStart=now-X.used}}
+// mesa só com você e bots (ou offline): pausa sozinha quando você sai do app/aba
+const soloTable=()=>!!(S&&((net&&net.local)||S.players.every(p=>p.id===myId||p.bot)));
 function alive(){return S.players.filter(p=>p.alive)}
 function nextTurn(){const n=S.players.length;for(let i=1;i<=n;i++){const j=(S.turn+i)%n;if(S.players[j].alive){S.turn=j;break}}S.msLeft=S.turnMs;S.errs=0;S.typing=''}
 function checkOver(){if(alive().length<=1){S.phase='over';const w=alive()[0]||[...S.players].sort((a,b)=>b.score-a.score)[0];S.winner=w?w.id:null;return true}return false}
@@ -940,6 +965,9 @@ function hostAction(m){
   if(m.t==='game'&&m.id===myId&&S.phase!=='playing'&&(m.g==='words'||m.g==='mono'||m.g==='uno'||m.g==='poker'||isBG(m.g))){S.game=m.g;if(m.g==='words')S.players=S.players.filter(p=>!p.bot);if(S.phase==='over')S.phase='lobby';promoteLate();changed();return}
   if((m.t==='addbot'||m.t==='delbot')&&m.id===myId&&S.phase!=='playing'){if(m.t==='addbot')addBot();else delBot();changed();return}
   if(m.t==='lobby'&&m.id===myId&&S.phase==='over'){S.phase='lobby';promoteLate();changed();return}
+  if(m.t==='pause'&&m.id===S.host){setPause(!!m.on);changed();return}
+  // pausada: ninguém joga (voltar jogada, reiniciar e encerrar tiram a pausa)
+  if(S.paused&&S.phase==='playing'&&m.t&&(/^[mukb]_/.test(m.t)||m.t==='word'||m.t==='typing')){if(m.id===S.host&&/_(undo|restart|finish)$/.test(m.t))setPause(false);else return}
   if(m.t&&m.t.startsWith('m_')){if(S.game==='mono')monoAction(m);return}
   if(m.t&&m.t.startsWith('u_')){if(S.game==='uno')unoAction(m);return}
   if(m.t&&m.t.startsWith('k_')){if(S.game==='poker')pokerAction(m);return}
@@ -1005,7 +1033,7 @@ function dropPerson(id){if(!S||id===S.host||id===myId)return;S.spec=S.spec||[];d
   changed()}
 setInterval(()=>{if(!isHost||!S)return;const now=Date.now();for(const p of S.players.concat(S.spec||[])){if(p.id===S.host||p.bot)continue;if(!lastSeen[p.id])lastSeen[p.id]=now;else if(now-lastSeen[p.id]>120000)dropPerson(p.id)}},5000);
 let lastTick=Date.now();
-function hostTick(){const now=Date.now(),dt=now-lastTick;lastTick=now;if(!S||S.phase!=='playing'||S.game!=='words')return;
+function hostTick(){const now=Date.now(),dt=now-lastTick;lastTick=now;if(!S||S.phase!=='playing'||S.game!=='words'||S.paused)return;
   S.msLeft-=dt;localDeadline=Date.now()+S.msLeft;
   if(S.msLeft<=0){const p=S.players[S.turn];loseLife(p,'tempo esgotado ⏱️');if(!checkOver())nextTurn();changed()}}
 
@@ -1203,7 +1231,7 @@ function moveTo(p,dest,walk=true){const M=S.m,from=M.pos[p.id];
   if(walk&&dest<from){bank(p.id,GO_PAY);pop('🏁',`${p.name} passou pelo Início e recebeu ${money(GO_PAY)} do Banco Master`,'good')}
   M.pos[p.id]=dest;M.seq++;M.mv={id:p.id,from,to:dest,walk,seq:M.seq};
   return walk?((dest-from+40)%40)*190+450:450}
-function later(ms,fn){const r=S.round;setTimeout(()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='mono')return;fn();changed()},ms)}
+function later(ms,fn){const r=S.round;gtimer(ms,()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='mono')return;fn();changed()})}
 function walk(p,steps,sum){S.m.stage='moving';later(1300,()=>{const d=moveTo(p,(S.m.pos[p.id]+steps)%40);later(d,()=>land(p,sum))})}
 function sendJail(p){const M=S.m;M.pos[p.id]=10;M.jail[p.id]=1;M.seq++;M.mv={id:p.id,from:10,to:10,walk:false,seq:M.seq};fx({k:'jail',id:p.id});
   pop('🚔',`${p.name} foi preso! Tem 3 tentativas pra tirar dados iguais (ou usa o Habeas Corpus); errou as 3, sai na 4ª vez.`,'bad');endTurn(p)}
@@ -1677,7 +1705,7 @@ function uNext(from,steps){const n=S.players.length;let j=from;for(let k=0;k<ste
 function uAlive(){return S.players.filter(p=>p.alive)}
 
 // ---------- lógica do dono ----------
-function ulater(ms,fn){const r=S.round;setTimeout(()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='uno')return;fn();changed()},ms)}
+function ulater(ms,fn){const r=S.round;gtimer(ms,()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='uno')return;fn();changed()})}
 function uPop(ic,txt,kind){S.u.log.unshift(ic+' '+txt);S.u.log=S.u.log.slice(0,30);fx({k:'pop',ic,txt,kind:kind||''})}
 function uTake(n){const U=S.u,out=[];for(let i=0;i<n;i++){if(!U.deck.length){const top=U.discard.pop();U.deck=shuffle(U.discard);U.discard=[top];if(!U.deck.length)break}out.push(U.deck.pop())}return out}
 function unoStart(){
@@ -1690,7 +1718,7 @@ function unoStart(){
   U.discard.push(first);U.color=first[0];
   uPop('🃏',`Partida começou! Cada um recebeu ${n0} cartas. ${S.players[0].name} começa.`);uTimer();
 }
-function uTimer(){const U=S.u,ts=U.turnSeq;U.endsIn=U.secs*1000;U.turnStart=Date.now();
+function uTimer(){const U=S.u,ts=U.turnSeq;U.endsIn=U.secs*1000;U.turnStart=Date.now();U.used=0;
   ulater(U.secs*1000,()=>{if(S.u.turnSeq!==ts)return;const p=S.players[S.turn];uPop('⌛',`${p.name} demorou demais`);uDrawAct(p,true)})}
 function uAdvance(steps){const U=S.u;S.turn=uNext(S.turn,steps);U.turnSeq++;U.drawn=null;uTimer()}
 function uDrawAct(p,timeout){const U=S.u,h=U.hands[p.id];
@@ -1810,7 +1838,7 @@ function renderUno(){const U=S.u;if(!U)return;buildUnoUI();ensureUno();updateUno
   setH('uBtns',b);
   setH('uHand',hand.map((c,i)=>{const ok=mine&&uCanPlay(c)&&(U.drawn===null||U.drawn===i);return`<img class="uc ${ok?'ok':'no'}" data-i="${i}" src="${uURL(c)}" title="${uName(c)}">`}).join(''));
   setH('uLog',U.log.slice(0,6).map(esc).join('<br>'));
-  const k=S.round+':'+U.turnSeq;if(k!==renderUno.k){renderUno.k=k;if(mine)sfx.turn();uDeadline=Date.now()+(isHost?U.secs*1000-(Date.now()-U.turnStart):U.secs*1000)}
+  const k=S.round+':'+U.turnSeq+':'+(S.pauseN||0);if(k!==renderUno.k){const nt=!renderUno.k||!renderUno.k.startsWith(S.round+':'+U.turnSeq+':');renderUno.k=k;if(mine&&nt)sfx.turn();uDeadline=Date.now()+(isHost?U.secs*1000-(Date.now()-U.turnStart):U.secs*1000-(U.used||0))}
 }
 let uDeadline=0;
 function playUnoFx(m){if(m.k==='pop'){showPop(m);return}if(m.k==='uno'){charFx(m.id,'ok');sfx.ok()}}
@@ -1839,7 +1867,7 @@ function pkName(v){const k=[];let x=v;for(let i=0;i<5;i++){k.unshift(x%15);x=Mat
   return [()=>'Carta alta ('+pkRN(k[0])+')',()=>'Par de '+pkRP(k[0]),()=>'Dois pares ('+pkRP(k[0])+' e '+pkRP(k[1])+')',()=>'Trinca de '+pkRP(k[0]),()=>'Sequência até o '+pkRN(k[0]),()=>'Flush',()=>'Full house ('+pkRP(k[0])+' com '+pkRP(k[1])+')',()=>'Quadra de '+pkRP(k[0]),()=>k[0]===14?'Royal flush!!':'Straight flush'][x]()}
 
 // ---------- lógica do dono ----------
-function pklater(ms,fn){const r=S.round;setTimeout(()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='poker')return;fn();changed()},ms)}
+function pklater(ms,fn){const r=S.round;gtimer(ms,()=>{if(S.round!==r||S.phase!=='playing'||S.game!=='poker')return;fn();changed()})}
 function pkLog(ic,txt){const K=S.k;K.log.unshift(ic+' '+txt);K.log=K.log.slice(0,40)}
 function pkPop(ic,txt,kind){pkLog(ic,txt);fx({k:'pop',ic,txt,kind:kind||''})}
 const pkPot=()=>{let s=0;for(const id in S.k.tot)s+=S.k.tot[id];return s};
@@ -1903,7 +1931,7 @@ function pkNext(){const K=S.k;
   S.players.forEach(p=>{if(p.alive&&K.chips[p.id]<=0){p.alive=false;K.out.push(p.id);pkPop('💀',`${p.name} ficou sem fichas!`,'bad')}});
   const al=S.players.filter(p=>p.alive);if(al.length<=1){S.phase='over';S.winner=al[0]?al[0].id:null;return}
   pkDeal()}
-function pkTimer(){const K=S.k,ts=K.turnSeq;K.turnStart=Date.now();
+function pkTimer(){const K=S.k,ts=K.turnSeq;K.turnStart=Date.now();K.used=0;
   pklater(K.secs*1000,()=>{const K2=S.k;if(K2.turnSeq!==ts||K2.wait)return;const p=S.players[S.turn];if(!pkCanAct(p))return;
     if(!pkNeed(p.id))pkDo(p,{t:'k_check'});else{pkLog('⌛',`${p.name} demorou demais`);pkDo(p,{t:'k_fold'})}})}
 function pokerAction(m){const K=S.k;if(!K||S.phase!=='playing')return;
@@ -2024,7 +2052,7 @@ function renderPoker(){const K=S.k;if(!K)return;buildPokerUI();ensurePoker();upd
   $('kRaise').classList.toggle('hide',!(mine&&pkRaiseOn&&!pkSolo(myId)));
   setH('kBtns',b);
   setH('kLog',K.log.slice(0,7).map(esc).join('<br>'));
-  const k=S.round+':'+K.turnSeq;if(k!==renderPoker.k){renderPoker.k=k;if(mine)sfx.turn();kDeadline=Date.now()+(isHost&&K.turnStart?K.secs*1000-(Date.now()-K.turnStart):K.secs*1000)}
+  const k=S.round+':'+K.turnSeq+':'+(S.pauseN||0);if(k!==renderPoker.k){const nt=!renderPoker.k||!renderPoker.k.startsWith(S.round+':'+K.turnSeq+':');renderPoker.k=k;if(mine&&nt)sfx.turn();kDeadline=Date.now()+(isHost&&K.turnStart?K.secs*1000-(Date.now()-K.turnStart):K.secs*1000-(K.used||0))}
 }
 function playPkFx(m){if(m.k==='pop'){showPop(m);return}
   if(m.k==='act'){floatText(m.id,m.txt,'#fff');return}
@@ -2553,7 +2581,7 @@ function botPoker(p){const K=S.k,id=p.id,lvl=botLvl(),n=Math.max(1,pkLive().leng
   return{t:'k_fold'}}
 
 // ---- quem age e quando ----
-function botPlan(p){if(!S||S.phase!=='playing')return null;const lvl=botLvl();
+function botPlan(p){if(!S||S.phase!=='playing'||S.paused)return null;const lvl=botLvl();
   if(S.game==='uno'&&S.u){const U=S.u;
     if(U.unoWait&&U.unoWait.id===p.id)return{sig:'uw'+U.unoWait.seq,delay:Math.random()<[0,.25,.1,.03][lvl]?3000:rnd(500,1400),run:()=>botAct(p,{t:'u_uno'})};
     if(U.vuln&&U.vuln!==p.id&&lvl>1)return{sig:'uv'+U.vuln+U.drawSeq,delay:rnd(1200,3000),run:()=>botAct(p,{t:'u_catch'})};
@@ -2574,7 +2602,7 @@ setInterval(()=>{if(!isHost||!S||S.phase!=='playing')return;const now=Date.now()
   for(const p of S.players){if(!p.bot)continue;const pl=botPlan(p);if(!pl)continue;const o=botSig[p.id];
     if(o&&o.sig===pl.sig&&now-o.at<9000)continue; // já agendado (refaz se travar)
     botSig[p.id]={sig:pl.sig,at:now};
-    setTimeout(()=>{const again=botPlan(p);if(again&&again.sig===pl.sig){try{again.run()}catch(e){console.warn('bot',e)}}},pl.delay)}},250);
+    gtimer(pl.delay,()=>{const again=botPlan(p);if(again&&again.sig===pl.sig){try{again.run()}catch(e){console.warn('bot',e)}}})}},250);
 
 // =============== render ===============
 function renderLobby(){
@@ -2597,6 +2625,8 @@ let lastPh='',overKey='',overAt=0,confKey='';
 function render(){
   if(!S)return;
   syncChars();
+  {const pz=!!(S.paused&&S.phase==='playing');$('pauseOv').classList.toggle('hide',!pz);$('pauseBtn').classList.toggle('hide',!(isHost&&S.phase==='playing'));$('pauseBtn').textContent=pz?'▶️':'⏸️';$('pauseBtn').title=pz?'Continuar a partida':'Pausar a partida (só o dono da mesa)';
+    if(pz){$('pauseGo').classList.toggle('hide',!isHost);$('pauseWhy').textContent=isHost?(S.paused.auto?'Pausei porque você saiu do jogo. Ninguém joga até você continuar.':'Ninguém joga até você continuar.'):'O dono da mesa pausou. Espere ele continuar.'}}
   const ph=S.phase,iSpec=(S.spec||[]).some(p=>p.id===myId);
   document.documentElement.dataset.g=S.game;
   $('roomTag').textContent='Mesa '+roomCode+(iSpec?' · 👀 assistindo':'');$('rosterBtn').classList.toggle('hide',!isHost);renderRoster();renderChat();
@@ -2659,7 +2689,54 @@ function render(){
   if(mine&&was)setTimeout(()=>{if(document.activeElement!==$('chatIn'))$('iWord').focus()},30);
   $('errs').innerHTML=Array.from({length:S.maxErrs},(_,i)=>`<span class="${i<S.errs?'on':''}">✕</span>`).join('');
 }
-(function timer(){if(S&&S.phase==='playing'&&S.game==='uno'&&S.u){$('uTimer').style.width=Math.max(0,100*(uDeadline-Date.now())/(S.u.secs*1000))+'%'}else if(S&&S.phase==='playing'&&S.game==='poker'&&S.k){$('kTimer').style.width=S.k.wait?'0%':Math.max(0,100*(kDeadline-Date.now())/(S.k.secs*1000))+'%'}else if(S&&S.phase==='playing'&&S.game==='words'){const left=Math.max(0,localDeadline-Date.now());$('tBar').style.width=(100*left/S.turnMs)+'%'}requestAnimationFrame(timer)})();
+// ---------- pausa (botões) ----------
+$('pauseBtn').onclick=()=>{if(S&&isHost)act({t:'pause',on:!S.paused})};
+$('pauseGo').onclick=()=>{if(S&&isHost)act({t:'pause',on:false})};
+// ---------- tamanho da HUD (⚙️ Menu): no celular começa menor ----------
+function applyHud(){const v=localStorage.getItem('hudScale')||'auto',mob=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<600;
+  $('hudSel').value=v;document.documentElement.style.setProperty('--hud',v==='auto'?(mob?.8:1):+v)}
+$('hudSel').onchange=()=>{localStorage.setItem('hudScale',$('hudSel').value);applyHud()};applyHud();addEventListener('resize',applyHud);
+// ---------- partida salva: se o app/aba fechar (ou o celular matar o app), dá pra continuar de onde parou ----------
+const SAVE_K='mesa_partida';let saveT=0;
+function saveGame(now){if(!isHost||!S||!net)return;
+  if(S.phase==='over'){try{localStorage.removeItem(SAVE_K)}catch(e){}return}
+  if(S.phase!=='playing')return;
+  if(!now){if(!saveT)saveT=setTimeout(()=>{saveT=0;saveGame(true)},1000);return}
+  const d={v:1,at:Date.now(),code:roomCode,local:!!net.local,id:myId,S,mh:MONO_HIST.slice(-15),bh:BG_HIST.slice(-40),bs:BG_SECRET,br:BG_REP};
+  try{localStorage.setItem(SAVE_K,JSON.stringify(d))}catch(e){try{d.mh=[];d.bh=[];localStorage.setItem(SAVE_K,JSON.stringify(d))}catch(e2){}}}
+function savedGame(){try{const d=JSON.parse(localStorage.getItem(SAVE_K)||'null');if(d&&d.S&&d.S.phase==='playing'&&Date.now()-d.at<3*864e5)return d}catch(e){}return null}
+// saiu do app/aba: salva na hora e, se for mesa só com bots, pausa
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!isHost||!S)return;
+  if(S.phase==='playing'&&!S.paused&&soloTable()){setPause(true,true);changed()}saveGame(true)});
+addEventListener('pagehide',()=>saveGame(true));
+const GNAME={mono:'🏙️ Banco Imobiliário',uno:'🃏 Uno',poker:'♠️ Poker',words:'🔤 Palavras',dama:'⚪ Dama',xadrez:'♞ Xadrez',naval:'🚢 Batalha Naval'};
+function showResume(){const d=savedGame(),el=$('resumeBox');if(!d){el.classList.add('hide');return}
+  const min=Math.round((Date.now()-d.at)/60000),quando=min<1?'agora há pouco':min<60?`há ${min} min`:min<1440?`há ${Math.round(min/60)} h`:`há ${Math.round(min/1440)} dia(s)`;
+  const others=d.S.players.filter(p=>p.id!==d.id).map(p=>esc(p.name)).join(', ');
+  el.innerHTML=`<b style="font-size:17px">💾 Você tem uma partida salva</b><div style="font-size:14px;margin-top:4px">${GNAME[d.S.game]||''} com ${others||'—'}<br><small style="color:#5a6390">${quando}${!d.local&&d.S.players.some(p=>p.id!==d.id&&!p.bot)?' · os amigos entram de novo com o código '+esc(d.code):''}</small></div>
+    <div class="row"><button id="bResume" class="acc">▶️ Continuar partida</button><button id="bDiscard" style="flex:0 0 auto;background:#8a8fa8" title="Apagar a partida salva">🗑️</button></div>`;
+  el.classList.remove('hide');
+  $('bResume').onclick=()=>resumeGame(d);
+  $('bDiscard').onclick=()=>{if(!confirm('Apagar a partida salva?'))return;try{localStorage.removeItem(SAVE_K)}catch(e){}showResume()}}
+async function resumeGame(d){beep(600,.05);
+  myId=d.id;try{sessionStorage.setItem('ctw_id',myId)}catch(e){}
+  const humans=d.S.players.some(p=>p.id!==d.id&&!p.bot);
+  if(d.local||!humans)net=localNet();
+  else{$('mMenu').textContent='Reabrindo a mesa…';try{net=await openNet(d.code,true)}catch(e){net=localNet();hint('Sem conexão: a mesa ficou só neste aparelho')}}
+  isHost=true;roomCode=d.code;hostId=myId;S=d.S;S.host=myId;
+  MONO_HIST=d.mh||[];BG_HIST=d.bh||[];BG_SECRET=d.bs||[null,null];BG_REP=d.br||{};
+  if(S.m)S.m.hu=MONO_HIST.length;if(S.b&&S.b.seats)S.b.hu=BG_HIST.filter(h=>bgHumanSeat(h.side)).length;
+  S.paused=null;resumeKick();setPause(true,true); // volta pausada: você continua quando estiver pronto
+  net.onMsg(hostHandle);setInterval(broadcast,1500);setInterval(hostTick,100);loadDict();
+  enter();changed()}
+// os timers que estavam correndo quando o app fechou se perderam: põe o jogo andando de novo
+function resumeKick(){
+  if(S.game==='mono'&&S.m){const M=S.m,c=curP();M.path=[];M.mv=null;
+    if(c&&(M.stage==='moving'||M.stage==='end')){if(c.alive&&M.cash[c.id]<0)M.stage='debt';else nextMono()}}
+  if(S.game==='uno'&&S.u){S.u.unoWait=null;uTimer()}
+  if(S.game==='poker'&&S.k){const K=S.k;if(K.wait)pklater(1200,K.res?pkNext:pkStreet);else pkTimer()}}
+showResume();
+(function timer(){if(S&&S.paused){}else if(S&&S.phase==='playing'&&S.game==='uno'&&S.u){$('uTimer').style.width=Math.max(0,100*(uDeadline-Date.now())/(S.u.secs*1000))+'%'}else if(S&&S.phase==='playing'&&S.game==='poker'&&S.k){$('kTimer').style.width=S.k.wait?'0%':Math.max(0,100*(kDeadline-Date.now())/(S.k.secs*1000))+'%'}else if(S&&S.phase==='playing'&&S.game==='words'){const left=Math.max(0,localDeadline-Date.now());$('tBar').style.width=(100*left/S.turnMs)+'%'}requestAnimationFrame(timer)})();
 </script>
 </body>
 </html>

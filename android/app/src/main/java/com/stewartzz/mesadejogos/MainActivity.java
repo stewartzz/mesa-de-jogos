@@ -9,6 +9,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -24,6 +25,7 @@ import androidx.webkit.WebViewAssetLoader;
  * Os arquivos são servidos por https://appassets.androidplatform.net/assets/ pra que o
  * fetch do palavras.txt, o localStorage e o WebRTC (jogar com amigos) funcionem.
  * Sem internet dá pra jogar com os bots (botão "Jogar só com bots").
+ * A partida é salva no localStorage: se o Android fechar o app em segundo plano, ela continua de onde parou.
  */
 public class MainActivity extends Activity {
     private static final String START = "https://appassets.androidplatform.net/assets/index.html";
@@ -57,6 +59,14 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(request.getUrl());
             }
 
+            // o Android matou a página pra liberar memória (app em segundo plano): reabre em vez de fechar.
+            // A partida fica salva no aparelho e aparece "Continuar partida" no menu.
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                recreate();
+                return true;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -71,8 +81,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(START);
+        web.loadUrl(START); // sempre abre o menu; a partida salva aparece lá pra continuar
         fullScreen();
     }
 
@@ -95,12 +104,6 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) fullScreen();
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
     }
 
     @Override
